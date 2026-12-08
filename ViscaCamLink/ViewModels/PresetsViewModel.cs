@@ -123,6 +123,10 @@ public class PresetsViewModel : ViewModelBase, IDisposable
 
     public ObservableCollection<PresetItemViewModel> GridPresets { get; private set; }
 
+    // Preset 0 has its own dedicated button. Null when the active group has no presets,
+    // so the view binds to this property instead of indexing into Presets.
+    public PresetItemViewModel? DedicatedPreset => Presets.Count > 0 ? Presets[0] : null;
+
     public ObservableCollection<PresetGroupViewModel> PresetGroups { get; private set; }
 
     public bool HasMultipleGroups => PresetGroups.Count > 1;
@@ -343,6 +347,7 @@ public class PresetsViewModel : ViewModelBase, IDisposable
 
         GridPresets = BuildGridPresets();
 
+        NotifyPropertyChanged(nameof(DedicatedPreset));
         NotifyPropertyChanged(nameof(GridPresets));
     }
 

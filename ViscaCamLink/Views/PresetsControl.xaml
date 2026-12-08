@@ -113,14 +113,14 @@
             <Grid Height="40"
                   Visibility="{Binding UseNumpadLayout,
                                        Converter={StaticResource TrueToCollapsedConverter}}">
-                <Button Content="{Binding Presets[0].Name}"
-                        CommandParameter="{Binding Presets[0].SlotIndex}"
+                <Button Content="{Binding DedicatedPreset.Name}"
+                        CommandParameter="{Binding DedicatedPreset.SlotIndex}"
                         Click="PresetButton_Click"
                         PreviewMouseLeftButtonDown="PresetButton_PreviewMouseLeftButtonDown"
                         Style="{StaticResource PresetButton}">
                     <Button.Visibility>
                         <MultiBinding Converter="{StaticResource IntEqualsToCollapsedConverter}">
-                            <Binding Path="Presets[0].SlotIndex" />
+                            <Binding Path="DedicatedPreset.SlotIndex" />
                             <Binding Path="RenamingSlotIndex" />
                         </MultiBinding>
                     </Button.Visibility>
@@ -133,7 +133,7 @@
                          Panel.ZIndex="1">
                     <Ellipse.Visibility>
                         <MultiBinding Converter="{StaticResource IntEqualsToVisibleConverter}">
-                            <Binding Path="Presets[0].SlotIndex" />
+                            <Binding Path="DedicatedPreset.SlotIndex" />
                             <Binding Path="LastRecalledPresetSlot" />
                         </MultiBinding>
                     </Ellipse.Visibility>
@@ -154,7 +154,7 @@
                         BorderThickness="1" CornerRadius="4" Margin="0,4,0,0">
                     <Border.Visibility>
                         <MultiBinding Converter="{StaticResource IntEqualsToVisibleConverter}">
-                            <Binding Path="Presets[0].SlotIndex" />
+                            <Binding Path="DedicatedPreset.SlotIndex" />
                             <Binding Path="RenamingSlotIndex" />
                         </MultiBinding>
                     </Border.Visibility>
@@ -243,14 +243,14 @@
             <Grid Height="40"
                   Visibility="{Binding UseNumpadLayout,
                                        Converter={StaticResource FalseToCollapsedConverter}}">
-                <Button Content="{Binding Presets[0].Name}"
-                        CommandParameter="{Binding Presets[0].SlotIndex}"
+                <Button Content="{Binding DedicatedPreset.Name}"
+                        CommandParameter="{Binding DedicatedPreset.SlotIndex}"
                         Click="PresetButton_Click"
                         PreviewMouseLeftButtonDown="PresetButton_PreviewMouseLeftButtonDown"
                         Style="{StaticResource PresetButton}">
                     <Button.Visibility>
                         <MultiBinding Converter="{StaticResource IntEqualsToCollapsedConverter}">
-                            <Binding Path="Presets[0].SlotIndex" />
+                            <Binding Path="DedicatedPreset.SlotIndex" />
                             <Binding Path="RenamingSlotIndex" />
                         </MultiBinding>
                     </Button.Visibility>
@@ -263,7 +263,7 @@
                          Panel.ZIndex="1">
                     <Ellipse.Visibility>
                         <MultiBinding Converter="{StaticResource IntEqualsToVisibleConverter}">
-                            <Binding Path="Presets[0].SlotIndex" />
+                            <Binding Path="DedicatedPreset.SlotIndex" />
                             <Binding Path="LastRecalledPresetSlot" />
                         </MultiBinding>
                     </Ellipse.Visibility>
@@ -284,7 +284,7 @@
                         BorderThickness="1" CornerRadius="4" Margin="0,4,0,0">
                     <Border.Visibility>
                         <MultiBinding Converter="{StaticResource IntEqualsToVisibleConverter}">
-                            <Binding Path="Presets[0].SlotIndex" />
+                            <Binding Path="DedicatedPreset.SlotIndex" />
                             <Binding Path="RenamingSlotIndex" />
                         </MultiBinding>
                     </Border.Visibility>
