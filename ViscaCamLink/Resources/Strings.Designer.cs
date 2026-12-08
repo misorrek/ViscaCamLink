@@ -232,6 +232,15 @@ namespace ViscaCamLink.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Open.
+        /// </summary>
+        public static string Common_Open {
+            get {
+                return ResourceManager.GetString("Common_Open", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Save.
         /// </summary>
         public static string Common_Save {
@@ -246,6 +255,15 @@ namespace ViscaCamLink.Resources {
         public static string Common_Saved {
             get {
                 return ResourceManager.GetString("Common_Saved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show again.
+        /// </summary>
+        public static string Common_ShowAgain {
+            get {
+                return ResourceManager.GetString("Common_ShowAgain", resourceCulture);
             }
         }
         
@@ -417,6 +435,15 @@ namespace ViscaCamLink.Resources {
         public static string Hint_PresetRename {
             get {
                 return ResourceManager.GetString("Hint_PresetRename", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Clear hotkey.
+        /// </summary>
+        public static string HotKey_Clear {
+            get {
+                return ResourceManager.GetString("HotKey_Clear", resourceCulture);
             }
         }
         
@@ -646,15 +673,6 @@ namespace ViscaCamLink.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Tips will be shown again..
-        /// </summary>
-        public static string Options_HintsReset {
-            get {
-                return ResourceManager.GetString("Options_HintsReset", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Action.
         /// </summary>
         public static string Options_HotKeyAction {
@@ -700,6 +718,15 @@ namespace ViscaCamLink.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Logs folder.
+        /// </summary>
+        public static string Options_LogsFolder {
+            get {
+                return ResourceManager.GetString("Options_LogsFolder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Use compact view when minimizing.
         /// </summary>
         public static string Options_MinimizeToCompactWindow {
@@ -714,24 +741,6 @@ namespace ViscaCamLink.Resources {
         public static string Options_NumpadLayout {
             get {
                 return ResourceManager.GetString("Options_NumpadLayout", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Open logs folder.
-        /// </summary>
-        public static string Options_OpenLogsFolder {
-            get {
-                return ResourceManager.GetString("Options_OpenLogsFolder", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Show tips again.
-        /// </summary>
-        public static string Options_ResetHints {
-            get {
-                return ResourceManager.GetString("Options_ResetHints", resourceCulture);
             }
         }
         
@@ -759,6 +768,15 @@ namespace ViscaCamLink.Resources {
         public static string Options_ThemeSelection {
             get {
                 return ResourceManager.GetString("Options_ThemeSelection", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tips for using this app.
+        /// </summary>
+        public static string Options_TipsForUsingApp {
+            get {
+                return ResourceManager.GetString("Options_TipsForUsingApp", resourceCulture);
             }
         }
         

@@ -120,6 +120,12 @@
   <data name="Common_AppTitle" xml:space="preserve">
     <value>ViscaCamLink</value>
   </data>
+  <data name="Common_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Common_ShowAgain" xml:space="preserve">
+    <value>Show again</value>
+  </data>
   <data name="Common_Cancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
@@ -203,6 +209,9 @@
   </data>
   <data name="Options_GlobalHotKeys" xml:space="preserve">
     <value>Use global hotkeys (active even when the app is not focused)</value>
+  </data>
+  <data name="HotKey_Clear" xml:space="preserve">
+    <value>Clear hotkey</value>
   </data>
   <data name="HotKey_NotSet" xml:space="preserve">
     <value>Not set</value>
@@ -455,17 +464,14 @@ The previous system-wide installation is no longer needed. You can remove it now
   <data name="Presets_CancelSave" xml:space="preserve">
     <value>Cancel saving a preset</value>
   </data>
-  <data name="Options_HintsReset" xml:space="preserve">
-    <value>Tips will be shown again.</value>
+  <data name="Options_LogsFolder" xml:space="preserve">
+    <value>Logs folder</value>
+  </data>
+  <data name="Options_TipsForUsingApp" xml:space="preserve">
+    <value>Tips for using this app</value>
   </data>
   <data name="Options_LogLevel" xml:space="preserve">
     <value>Log level (applies immediately)</value>
-  </data>
-  <data name="Options_OpenLogsFolder" xml:space="preserve">
-    <value>Open logs folder</value>
-  </data>
-  <data name="Options_ResetHints" xml:space="preserve">
-    <value>Show tips again</value>
   </data>
   <data name="Options_Support" xml:space="preserve">
     <value>Support</value>

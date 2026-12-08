@@ -58,10 +58,13 @@ public class HotKeyBindingItemViewModel : ViewModelBase
             _key = value;
 
             NotifyPropertyChanged();
+            NotifyPropertyChanged(nameof(HasBinding));
             NotifyPropertyChanged(nameof(GestureText));
             NotifyPropertyChanged(nameof(ButtonText));
         }
     }
+
+    public bool HasBinding => _key != Key.None;
 
     public bool IsCapturing
     {

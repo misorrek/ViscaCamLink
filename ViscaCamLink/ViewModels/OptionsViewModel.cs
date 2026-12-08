@@ -30,7 +30,6 @@ public class OptionsViewModel : ViewModelBase
     private bool _usePresetGroups;
     private bool _useCompactView;
     private bool _hasHotKeyConflicts;
-    private bool _areHintsReset;
     private string _hotKeyValidationMessage = string.Empty;
     private HotKeyBindingItemViewModel? _capturingHotKey;
 
@@ -55,6 +54,7 @@ public class OptionsViewModel : ViewModelBase
         HotKeyPreviewKeyDownCommand = new Command(ExecuteHotKeyPreviewKeyDown);
         OpenLogsFolderCommand = new Command(openLogsFolder);
         ResetHintsCommand = new Command(ExecuteResetHints);
+        ClearHotKeyCommand = new Command(ExecuteClearHotKey);
         LanguageItems = CreateLanguageItems();
         ThemeItems = CreateThemeItems();
         HotKeyBindings = new ObservableCollection<HotKeyBindingItemViewModel>(
@@ -83,6 +83,8 @@ public class OptionsViewModel : ViewModelBase
 
     public ICommand ResetHintsCommand { get; }
 
+    public ICommand ClearHotKeyCommand { get; }
+
     public string AppVersion { get; }
 
     public IEnumerable<LogLevel> LogLevels { get; } = [LogLevel.Trace, LogLevel.Debug, LogLevel.Information, LogLevel.Warning, LogLevel.Error, LogLevel.Critical];
@@ -92,17 +94,6 @@ public class OptionsViewModel : ViewModelBase
     public IEnumerable<ThemeItem> ThemeItems { get; }
 
     public ObservableCollection<HotKeyBindingItemViewModel> HotKeyBindings { get; }
-
-    public bool AreHintsReset
-    {
-        get => _areHintsReset;
-        private set
-        {
-            _areHintsReset = value;
-
-            NotifyPropertyChanged();
-        }
-    }
 
     public bool HasHotKeyConflicts
     {
@@ -240,11 +231,28 @@ public class OptionsViewModel : ViewModelBase
         _closeHandler.Invoke();
     }
 
+    private void ExecuteClearHotKey(object? parameter)
+    {
+        if (parameter is not HotKeyBindingItemViewModel binding || binding.Key == Key.None)
+        {
+            return;
+        }
+
+        if (_capturingHotKey == binding)
+        {
+            binding.IsCapturing = false;
+            _capturingHotKey = null;
+        }
+
+        binding.Modifier = ModifierKeys.None;
+        binding.Key = Key.None;
+
+        RefreshHotKeyValidation();
+    }
+
     private void ExecuteResetHints()
     {
         _hintService.ResetAll();
-
-        AreHintsReset = true;
     }
 
     private void ExecuteCancel()

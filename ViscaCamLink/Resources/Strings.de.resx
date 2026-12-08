@@ -120,6 +120,12 @@
   <data name="Common_AppTitle" xml:space="preserve">
     <value>ViscaCamLink</value>
   </data>
+  <data name="Common_Open" xml:space="preserve">
+    <value>Öffnen</value>
+  </data>
+  <data name="Common_ShowAgain" xml:space="preserve">
+    <value>Erneut anzeigen</value>
+  </data>
   <data name="Common_Cancel" xml:space="preserve">
     <value>Abbrechen</value>
   </data>
@@ -203,6 +209,9 @@
   </data>
   <data name="Options_GlobalHotKeys" xml:space="preserve">
     <value>Globale Hotkeys verwenden (auch aktiv wenn die App nicht im Fokus ist)</value>
+  </data>
+  <data name="HotKey_Clear" xml:space="preserve">
+    <value>Tastenkürzel entfernen</value>
   </data>
   <data name="HotKey_NotSet" xml:space="preserve">
     <value>Nicht belegt</value>
@@ -455,17 +464,14 @@ Die frühere systemweite Installation wird nicht mehr benötigt. Du kannst sie j
   <data name="Presets_CancelSave" xml:space="preserve">
     <value>Speichern der Voreinstellung abbrechen</value>
   </data>
-  <data name="Options_HintsReset" xml:space="preserve">
-    <value>Tipps werden wieder angezeigt.</value>
+  <data name="Options_LogsFolder" xml:space="preserve">
+    <value>Protokollordner</value>
+  </data>
+  <data name="Options_TipsForUsingApp" xml:space="preserve">
+    <value>Tipps zur Nutzung dieser App</value>
   </data>
   <data name="Options_LogLevel" xml:space="preserve">
     <value>Protokollstufe (gilt sofort)</value>
-  </data>
-  <data name="Options_OpenLogsFolder" xml:space="preserve">
-    <value>Protokollordner öffnen</value>
-  </data>
-  <data name="Options_ResetHints" xml:space="preserve">
-    <value>Tipps wieder anzeigen</value>
   </data>
   <data name="Options_Support" xml:space="preserve">
     <value>Support</value>
