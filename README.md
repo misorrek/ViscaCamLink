@@ -63,7 +63,7 @@ ViscaCamLink is a camera controller for [PTZ cameras](https://en.wikipedia.org/w
 
 ## First start
 
-Download `ViscaCamLink.App-win-Setup.exe` from the [latest release](https://github.com/misorrek/ViscaCamLink/releases/latest) and run it. The app is installed for the current user (no administrator rights needed) and starts automatically. A portable zip is available as well. The app is self-contained, so no separate .NET installation is needed. Requirements: Windows 10 or 11 (x64).
+Download `ViscaCamLink.App-win-Setup.exe` from the [latest release](https://github.com/misorrek/ViscaCamLink/releases/latest) and run it. The app is installed for the current user (no administrator rights needed) and starts automatically. A portable zip is available as well. The app is self-contained, so no separate .NET installation is needed. Requirements: Windows 11 (x64), or Windows 10 (x64) Enterprise or LTSC edition.
 
 Coming from version 0.3.0? Your camera settings are imported automatically on the first start, and the app offers to uninstall the old version.
 

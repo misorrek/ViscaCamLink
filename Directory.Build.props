@@ -2,7 +2,6 @@
   <PropertyGroup>
     <TargetFramework>net11.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
-    <LangVersion>15</LangVersion>
     <ImplicitUsings>disable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
