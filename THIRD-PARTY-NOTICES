@@ -33,24 +33,24 @@ Runtime and application dependencies
 
 Microsoft .NET MIT-licensed packages (Copyright (c) Microsoft Corporation.
 All rights reserved):
-- Microsoft.Extensions.DependencyInjection 10.0.15
-- Microsoft.Extensions.DependencyInjection.Abstractions 10.0.15
-- Microsoft.Extensions.Logging 10.0.15
-- Microsoft.Extensions.Logging.Abstractions 10.0.15
-- Microsoft.Extensions.Options 10.0.15
-- Microsoft.Extensions.Primitives 10.0.15
+- Microsoft.Extensions.DependencyInjection 11.0.0
+- Microsoft.Extensions.DependencyInjection.Abstractions 11.0.0
+- Microsoft.Extensions.Logging 11.0.0
+- Microsoft.Extensions.Logging.Abstractions 11.0.0
+- Microsoft.Extensions.Options 11.0.0
+- Microsoft.Extensions.Primitives 11.0.0
 - Microsoft.Xaml.Behaviors.Wpf 1.1.161
 - Microsoft.ApplicationInsights 2.23.0
 - Microsoft.Bcl.AsyncInterfaces 6.0.0
-- Microsoft.CodeCoverage 18.11.1
-- Microsoft.NET.Test.Sdk 18.11.1
-- Microsoft.Testing.Extensions.Telemetry 2.5.2
-- Microsoft.Testing.Extensions.TrxReport 2.5.2
-- Microsoft.Testing.Extensions.TrxReport.Abstractions 2.5.2
-- Microsoft.Testing.Platform 2.5.2
-- Microsoft.Testing.Platform.MSBuild 2.5.2
-- Microsoft.TestPlatform.ObjectModel 18.11.1
-- Microsoft.TestPlatform.TestHost 18.11.1
+- Microsoft.CodeCoverage 18.12.1
+- Microsoft.NET.Test.Sdk 18.12.1
+- Microsoft.Testing.Extensions.Telemetry 2.5.3
+- Microsoft.Testing.Extensions.TrxReport 2.5.3
+- Microsoft.Testing.Extensions.TrxReport.Abstractions 2.5.3
+- Microsoft.Testing.Platform 2.5.3
+- Microsoft.Testing.Platform.MSBuild 2.5.3
+- Microsoft.TestPlatform.ObjectModel 18.12.1
+- Microsoft.TestPlatform.TestHost 18.12.1
 - Microsoft.Win32.Registry 5.0.0
 - System.Management 6.0.1
 - System.Security.AccessControl 6.0.1
@@ -68,7 +68,7 @@ https://dotnet.microsoft.com/en-us/dotnet_library_license
 BSD 3-Clause-licensed dependencies
 =======================================================================
 
-- Microsoft.Web.WebView2 1.0.4314.35 — Copyright (C) Microsoft Corporation.
+- Microsoft.Web.WebView2 1.0.4370.26 — Copyright (C) Microsoft Corporation.
   All rights reserved.
 - Antlr3.Runtime 3.5.2-rc1 and StringTemplate4 4.0.9-rc1, included in the
   WebView2 SDK notice — Copyright (c) 2011 The ANTLR Project.
@@ -84,10 +84,10 @@ Apache-2.0-licensed dependencies
 - WpfAnimatedGif 2.0.2 — Copyright (c) Thomas Levesque.
 - Castle.Core 5.2.1 — Copyright (c) 2004-2025 Castle Project in package
   metadata; its bundled license identifies Copyright 2004-2021 Castle Project.
-- xunit.analyzers 2.3.0, xunit.runner.visualstudio 4.0.1, xunit.v3 4.0.3,
+- xunit.analyzers 2.4.0, xunit.runner.visualstudio 4.0.2, xunit.v3 4.0.4,
   xunit.v3.assert, xunit.v3.common, xunit.v3.core.mtp-v2,
   xunit.v3.extensibility.core, xunit.v3.mtp-v2, xunit.v3.runner.common, and
-  xunit.v3.runner.inproc.console (all 4.0.3) — Copyright .NET Foundation.
+  xunit.v3.runner.inproc.console (all 4.0.4) — Copyright .NET Foundation.
 
 =======================================================================
 MIT License
