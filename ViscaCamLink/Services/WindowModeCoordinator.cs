@@ -3,6 +3,8 @@ namespace ViscaCamLink.Services;
 using System;
 using System.Windows;
 
+using ViscaCamLink.Infrastructure;
+
 public class WindowModeCoordinator(ISettingsService settingsService) : IWindowModeCoordinator
 {
     private const double ScreenEdgeMargin = 24.0;
@@ -85,6 +87,8 @@ public class WindowModeCoordinator(ISettingsService settingsService) : IWindowMo
         return (workArea.Right - windowWidth - margin, workArea.Bottom - windowHeight - margin);
     }
 
+    private bool IsCompactViewActive => FeatureFlags.CompactViewFeatureEnabled && settingsService.UseCompactView;
+
     private void OnMainWindowStateChanged(object? sender, EventArgs eventArgs)
     {
         if (_isTransitioning || _mainWindow is null || _compactWindow is null)
@@ -92,7 +96,7 @@ public class WindowModeCoordinator(ISettingsService settingsService) : IWindowMo
             return;
         }
 
-        if (_mainWindow.WindowState == WindowState.Minimized && settingsService.UseCompactView)
+        if (_mainWindow.WindowState == WindowState.Minimized && IsCompactViewActive)
         {
             EnterCompactMode();
         }

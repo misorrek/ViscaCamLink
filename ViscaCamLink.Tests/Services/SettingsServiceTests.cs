@@ -216,7 +216,7 @@ public sealed class SettingsServiceTests : IDisposable
         _settingsService.ApplyOptions(new OptionsSelection(
             Language.System,
             Theme.System,
-            UseCompactView: true,
+            UseCompactView: false,
             UsePresetGroups: true,
             UseNumpadLayout: true,
             UseGlobalHotKeys: false,

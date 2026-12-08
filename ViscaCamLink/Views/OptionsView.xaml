@@ -114,6 +114,7 @@
 
                     <TextBlock Grid.Column="0"
                                Grid.Row="3"
+                               Visibility="{Binding IsCompactViewAvailable, Converter={StaticResource FalseToCollapsedConverter}}"
                                Margin="0,8,0,0"
                                HorizontalAlignment="Left"
                                VerticalAlignment="Center"
@@ -123,6 +124,7 @@
 
                     <CheckBox Grid.Column="1"
                               Grid.Row="3"
+                              Visibility="{Binding IsCompactViewAvailable, Converter={StaticResource FalseToCollapsedConverter}}"
                               Margin="0,8,0,0"
                               IsChecked="{Binding UseCompactView}"
                               Style="{StaticResource BaseCheckBox}" />

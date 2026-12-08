@@ -34,7 +34,7 @@ public class AppSettings
 
     public int ZoomSpeed { get; set; } = 1;
 
-    public bool UseCompactView { get; set; } = true;
+    public bool UseCompactView { get; set; }
 
     public bool UsePresetGroups { get; set; } = true;
 

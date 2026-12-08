@@ -8,6 +8,7 @@ using System.Windows.Input;
 
 using Microsoft.Extensions.Logging;
 
+using ViscaCamLink.Infrastructure;
 using ViscaCamLink.Infrastructure.Abstractions;
 using ViscaCamLink.Infrastructure.Localization;
 using ViscaCamLink.Infrastructure.Theming;
@@ -212,6 +213,8 @@ public class OptionsViewModel : ViewModelBase
             NotifyPropertyChanged();
         }
     }
+
+    public bool IsCompactViewAvailable { get; } = FeatureFlags.CompactViewFeatureEnabled;
 
     private void ExecuteOk()
     {
