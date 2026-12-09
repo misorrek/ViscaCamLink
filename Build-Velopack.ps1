@@ -13,7 +13,7 @@
 
     With -TestFeedUrl the build is a local test build: no GitHub download, the app is compiled to read
     its updates from that URL, and the output goes to ./releases/testfeed/ (never uploaded).
-    See Docs/UpdateTesting.md.
+    See Docs/UPDATETESTING.md.
 
 .PARAMETER Version
     The semantic version for this release (e.g., "1.0.0").
@@ -228,7 +228,7 @@ Write-Host ""
 Write-Host "[5/5] Done! Releases are in: $releasesDir" -ForegroundColor Cyan
 Write-Host ""
 if ($isTestFeed) {
-    Write-Host "Serve this folder at $TestFeedUrl (see Docs\UpdateTesting.md). Do not upload test builds." -ForegroundColor Magenta
+    Write-Host "Serve this folder at $TestFeedUrl (see Docs\UPDATETESTING.md). Do not upload test builds." -ForegroundColor Magenta
 } else {
     Write-Host "To upload to GitHub Releases, run:" -ForegroundColor DarkGray
     Write-Host "  vpk upload github --repoUrl $repoUrl --token `$env:GITHUB_TOKEN --outputDir $releasesDir --channel $Channel --tag v$Version --releaseName `"ViscaCamLink $Version`" --publish" -ForegroundColor DarkGray

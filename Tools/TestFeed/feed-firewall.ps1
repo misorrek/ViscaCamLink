@@ -3,7 +3,7 @@
     Adds or removes the inbound firewall rule that lets Windows Sandbox / test VMs reach the local test update feed.
 
 .DESCRIPTION
-    Test-only helper for Docs/UpdateTesting.md. The rule allows inbound TCP on the given port, only from the
+    Test-only helper for Docs/UPDATETESTING.md. The rule allows inbound TCP on the given port, only from the
     local subnet, only on the Public network profile. Requires an elevated PowerShell (run as administrator).
 
 .PARAMETER Action

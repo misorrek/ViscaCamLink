@@ -46,7 +46,7 @@
 
   <!--
     Test builds only: -p:TestFeedUrl=http://<host-ip>:8080/ compiles in a local update feed instead of GitHub
-    (see Docs/UpdateTesting.md). Never set this for release builds; Build-Velopack.ps1 sets it only with -TestFeedUrl.
+    (see Docs/UPDATETESTING.md). Never set this for release builds; Build-Velopack.ps1 sets it only with -TestFeedUrl.
   -->
   <PropertyGroup Condition="'$(TestFeedUrl)' != ''">
     <DefineConstants>$(DefineConstants);TEST_FEED</DefineConstants>

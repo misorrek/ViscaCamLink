@@ -1,6 +1,6 @@
 """Serves the ViscaCamLink test update feed (releases/testfeed) over HTTP.
 
-Test-only helper for Docs/UpdateTesting.md. The app never runs this; it only fetches from it.
+Test-only helper for Docs/UPDATETESTING.md. The app never runs this; it only fetches from it.
 
     python Tools/TestFeed/serve-feed.py [--port 8080] [--kbps 0] [--dir releases/testfeed]
 

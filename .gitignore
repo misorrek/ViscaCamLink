@@ -352,4 +352,4 @@ MigrationBackup/
 # Docs
 Docs/*
 !Docs/RELEASE-NOTES-*.md
-!Docs/UpdateTesting.md
+!Docs/UPDATETESTING.md
