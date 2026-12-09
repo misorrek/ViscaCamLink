@@ -241,9 +241,6 @@
 
                         <Trigger Property="IsEnabled"
                                  Value="False">
-                            <Setter Property="Background"
-                                    TargetName="Border"
-                                    Value="{DynamicResource DisabledBackgroundBrush}"/>
                             <Setter Property="BorderBrush"
                                     TargetName="Border"
                                     Value="{DynamicResource BorderBrush}"/>
