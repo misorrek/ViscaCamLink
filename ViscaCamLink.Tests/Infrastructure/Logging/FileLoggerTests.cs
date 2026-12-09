@@ -37,7 +37,7 @@ public sealed class FileLoggerTests
         _logger.Log(logLevel, new EventId(1), "Hello", null, (state, _) => state);
 
         _entries.ShouldHaveSingleItem();
-        _entries[0].ShouldBe($"2026-01-02 03:04:05.678 [{expectedLevelCode}] TestCategory: Hello");
+        _entries[0].ShouldBe($"2026-01-02 03:04:05.678 [{expectedLevelCode}] [1] TestCategory: Hello");
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public sealed class FileLoggerTests
         _logger.Log(LogLevel.Error, new EventId(1), "Failed", exception, (state, _) => state);
 
         _entries.ShouldHaveSingleItem();
-        _entries[0].ShouldStartWith("2026-01-02 03:04:05.678 [ERR] TestCategory: Failed");
+        _entries[0].ShouldStartWith("2026-01-02 03:04:05.678 [ERR] [1] TestCategory: Failed");
         _entries[0].ShouldContain(Environment.NewLine + exception);
     }
 

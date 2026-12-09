@@ -55,7 +55,6 @@ public sealed class OptionsViewModelTests
         _viewModel.SelectedLogLevel.ShouldBe(LogLevel.Information);
         _viewModel.LogLevels.ShouldNotContain(LogLevel.None);
         _viewModel.AppVersion.ShouldBe(AppVersion);
-        _viewModel.AreHintsReset.ShouldBeFalse();
         _viewModel.UseNumpadLayout.ShouldBeTrue();
         _viewModel.UseGlobalHotKeys.ShouldBeFalse();
         _viewModel.UsePresetGroups.ShouldBeTrue();
@@ -167,7 +166,6 @@ public sealed class OptionsViewModelTests
         _viewModel.ResetHintsCommand.Execute(null);
 
         _hintService.Verify(h => h.ResetAll(), Times.Once);
-        _viewModel.AreHintsReset.ShouldBeTrue();
         _closed.ShouldBeFalse();
     }
 

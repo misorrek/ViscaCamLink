@@ -52,10 +52,17 @@ public partial class VelopackUpdateService(
 
         var release = newVersion.TargetFullRelease;
         var targetVersion = release.Version;
+#if TEST_FEED
+        // Test builds: the release page is the changelog page that Build-Velopack.ps1 writes into the local feed.
+        var htmlUrl = TestFeed.ChangelogUrl(targetVersion.ToFullString());
+#else
+        var htmlUrl = $"{VelopackUpdateManager.RepositoryUrl}/releases/tag/v{Uri.EscapeDataString(targetVersion.ToFullString())}";
+#endif
+
         var updateInfo = new UpdateInfo(
             Version: targetVersion,
             ReleaseNotes: release.NotesMarkdown ?? string.Empty,
-            HtmlUrl: $"{VelopackUpdateManager.RepositoryUrl}/releases/tag/v{Uri.EscapeDataString(targetVersion.ToFullString())}");
+            HtmlUrl: htmlUrl);
 
         cancellationToken.ThrowIfCancellationRequested();
         _pendingUpdate = newVersion;

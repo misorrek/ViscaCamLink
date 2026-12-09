@@ -69,6 +69,7 @@ public sealed class HotKeyBindingItemViewModelTests
         viewModel.Key.ShouldBe(Key.B);
         changedProperties.ShouldBe([
             nameof(HotKeyBindingItemViewModel.Key),
+            nameof(HotKeyBindingItemViewModel.HasBinding),
             nameof(HotKeyBindingItemViewModel.GestureText),
             nameof(HotKeyBindingItemViewModel.ButtonText),
         ]);

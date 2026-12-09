@@ -40,7 +40,9 @@ public class FileLogger(
         };
 
         var message = formatter(state, exception);
-        var entry = $"{timestamp} [{level}] {categoryName}: {message}";
+        // Event IDs are the fixed numbers from the [LoggerMessage] attributes (for example 4020). Unlogged events have ID 0.
+        var eventPart = eventId.Id != 0 ? $"[{eventId.Id}] " : string.Empty;
+        var entry = $"{timestamp} [{level}] {eventPart}{categoryName}: {message}";
 
         if (exception is not null)
         {

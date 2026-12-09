@@ -30,10 +30,16 @@ public class UpdateViewModel : ViewModelBase
         _closeHandler = closeHandler;
         _showUpdateDownloadDialog = showUpdateDownloadDialog;
 
+#if TEST_FEED
+        // Test builds: the notes are the local changelog page, which is the same for both languages.
+        _englishChangelogUrl = TestFeed.ChangelogUrl(updateInfo.Version.ToFullString());
+        _germanChangelogUrl = _englishChangelogUrl;
+#else
         var version = Uri.EscapeDataString(updateInfo.Version.ToFullString());
         var notesUrl = $"{VelopackUpdateManager.RepositoryUrl}/blob/v{version}/Docs/RELEASE-NOTES-{version}";
         _englishChangelogUrl = $"{notesUrl}.md";
         _germanChangelogUrl = $"{notesUrl}-de.md";
+#endif
         _changelogUrl = culture.TwoLetterISOLanguageName == "de" ? _germanChangelogUrl : _englishChangelogUrl;
 
         UpdateCommand = new Command(ExecuteUpdate);

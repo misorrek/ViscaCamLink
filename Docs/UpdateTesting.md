@@ -5,7 +5,7 @@ Test installs, updates, cancel and retry behavior without publishing anything. T
 ## Safety rules
 
 - `-TestFeedUrl` is for test builds only. Release builds never pass it, so `TEST_FEED` is never defined for them.
-- Before a release, confirm the release DLL does not contain the test feed marker. Run from the repo root after `dotnet build -c Release`: `Select-String -Path ViscaCamLink\bin\Release\net11.0-windows\ViscaCamLink.dll -Pattern TestFeedUrl` must find nothing.
+- Release builds check themselves: `Build-Velopack.ps1` and the release workflow run `Tools\TestFeed\Assert-NoTestFeed.ps1`, which fails if the published `ViscaCamLink.dll` contains the test feed marker. To check a build by hand, run `.\Tools\TestFeed\Assert-NoTestFeed.ps1 -Path .\publish\ViscaCamLink.dll`.
 - Never upload `releases\testfeed`. Upload only `releases\velopack`.
 - Never create a `FreakyTorial/ViscaCamLink` repository. The 0.3.0 update URLs depend on GitHub's redirect to `misorrek/ViscaCamLink` (see `Docs/VELOPACK.md`).
 
@@ -18,17 +18,18 @@ Test installs, updates, cancel and retry behavior without publishing anything. T
 
 ## Build a test pair
 
-Build the older version first, so vpk can create a delta package for the newer one:
+Build the older version first, so vpk can create a delta package for the newer one. Use `-Clean` for the first build, which empties `releases\testfeed`:
 
 ```powershell
-.\Build-Velopack.ps1 -Version 1.0.0 -SkipTests -TestFeedUrl http://<host-ip>:8080/
-.\Build-Velopack.ps1 -Version 1.0.1 -SkipTests -TestFeedUrl http://<host-ip>:8080/
+.\Build-Velopack.ps1 -Version 1.0.0 -Clean -TestFeedUrl http://<host-ip>:8080/
+.\Build-Velopack.ps1 -Version 1.0.1 -TestFeedUrl http://<host-ip>:8080/
 ```
 
-- `-SkipTests` is needed until the test project compiles again (`OptionsViewModelTests` uses the removed `AreHintsReset`).
-- The 1.0.1 build should print `Delta processed`.
-- vpk refuses to pack a version that already exists in `releases\testfeed`. To repeat a test, delete the generated files there (`*.nupkg`, `*.exe`, `*.zip`, `RELEASES`, `*.json`) and build 1.0.0 and 1.0.1 again.
-- vpk sometimes fails with "being used by another process" while it moves its output. Wait a moment and run the same command again.
+- Each build runs the unit tests first. Add `-SkipTests` only when you need a faster build.
+- `-Clean` only works with `-TestFeedUrl`. Use it before a new 1.0.0 test pair; the next version does not need it.
+- The 1.0.1 build should print `Building delta 1.0.0 -> 1.0.1` and `Delta processed`.
+- Each test build writes `changelog-<version>.html` into the feed. The update dialog's changelog and release-page links open that page.
+- If vpk reports "being used by another process" while it moves its output, the build removes that version's partial output and retries (up to three attempts, 15 seconds apart).
 - Copy the 1.0.0 installer to `releases\setup-1.0.0\` for the sandbox. Check the hash against the previous copy first, so you never copy the 1.0.1 installer there by mistake.
 
 ## Serve the feed
@@ -43,29 +44,16 @@ python .\Tools\TestFeed\serve-feed.py --port 8080
 
 ## Sandbox
 
-Create the sandbox from a `.wsb` file, with these settings:
+Generate the sandbox configuration. It uses the paths of this repository, so nothing machine-specific is committed:
 
-```xml
-<Configuration>
-  <VGpu>Disable</VGpu>
-  <Networking>Default</Networking>
-  <MappedFolders>
-    <MappedFolder>
-      <HostFolder>C:\path\to\repo\releases\testfeed</HostFolder>
-      <SandboxFolder>C:\TestFeed</SandboxFolder>
-      <ReadOnly>true</ReadOnly>
-    </MappedFolder>
-    <MappedFolder>
-      <HostFolder>C:\path\to\repo\releases\setup-1.0.0</HostFolder>
-      <SandboxFolder>C:\Setup100</SandboxFolder>
-      <ReadOnly>true</ReadOnly>
-    </MappedFolder>
-  </MappedFolders>
-</Configuration>
+```powershell
+.\Tools\TestFeed\New-TestSandbox.ps1
 ```
 
-- `VGpu` must be `Disable`. With it enabled, the sandbox crashed (0x80370106) when the update dialog started its changelog WebView2.
-- Use a fresh sandbox for each test run. The app's logs are under `%LocalAppData%\ViscaCamLink.App\logs` inside the sandbox.
+This writes `releases\ViscaCamLink-test.wsb`, with the feed folder and `releases\setup-1.0.0` mapped read-only. Double-click that file to start the sandbox.
+
+- `VGpu` is disabled in the generated file. With it enabled, the sandbox crashed (0x80370106) when the update dialog started its changelog WebView2.
+- Use a fresh sandbox for each test run. The app's logs are under `C:\Users\WDAGUtilityAccount\AppData\Local\ViscaCamLink.App\logs` inside the sandbox.
 
 ## Test matrix (1.0.0 to 1.0.1)
 
@@ -73,16 +61,16 @@ Create the sandbox from a `.wsb` file, with these settings:
 |---|---|---|---|
 | U1 | Fresh install | Run `C:\Setup100\ViscaCamLink.App-win-Setup.exe` | App starts; settings are created under `%AppData%\ViscaCamLink` |
 | U2 | Update offered | Click the update info icon | Dialog shows `v1.0.1`; layout has a bordered content area with buttons below |
-| U3 | Update applied | Click Update and wait | Log: `Downloading update 1.0.1`, `Applying update 1.0.1`, then `1.0.1.0 starting`; settings kept |
-| U4 | Cancel during download | Click Update, then Cancel while the bar is still filling | Dialog closes; app keeps running; log: `Download of update 1.0.1 cancelled`, no `Applying update` |
+| U3 | Update applied | Click Update and wait | Log: `[4020] ... Downloading update 1.0.1`, `[4030] ... Applying update 1.0.1`, then `1.0.1.0 starting`; settings kept |
+| U4 | Cancel during download | Click Update, then Cancel while the bar is still filling | Dialog closes; app keeps running; log: `[4021] ... Download of update 1.0.1 cancelled`, no `[4030]` line |
 | U5 | Feed unreachable | Stop `serve-feed.py`, then click Update | Error panel with the localized message; Retry visible. Start the feed again and Retry succeeds |
-| U6 | Quit before apply | Let the download finish, then close the app before the updater starts | On the next start the update is applied. Log: `Downloaded update 1.0.1 is pending and will be applied on the next start` |
-| U7 | Changelog link | Click the release link in the update dialog | **404 is expected** in a local feed, because there is no GitHub release for `v1.0.1` |
+| U6 | Quit before apply | Let the download finish, then close the app before the updater starts | On the next start the update is applied. Log: `[4014] ... Downloaded update 1.0.1 is pending` |
+| U7 | Changelog link | Click the changelog or release-page link in the update dialog | Opens the local page `changelog-1.0.1.html` titled "ViscaCamLink 1.0.1 (local test)". The GitHub release page is not tested here (see Known gaps) |
 | U8 | Uninstall | Remove the app through Windows Settings, Apps | Files and shortcuts removed |
 
 Record the result and the log file name for each row.
 
-The log file prints no event IDs. Search it by message text instead, as in the table above.
+Each log line for a logged event carries its event ID after the level, for example `[INF] [4020] ViscaCamLink.Services.VelopackUpdateService: Downloading update 1.0.1`. Search for the ID, such as `[4020]`, or for the message text.
 
 ## Adding a release pair
 
@@ -90,8 +78,7 @@ Repeat the matrix for each new version: build the previous version and the new o
 
 ## Known gaps
 
-- **Changelog link (U7):** 404 is expected in a local feed.
-- **GitHub behavior is not tested here:** draft visibility, `releases/latest/download` redirects and pre-release filtering. These need a throwaway GitHub repository.
-- **Packing locks:** a transient "being used by another process" error can happen while vpk moves its output. Retry the build.
-- **Unit tests:** the test project does not compile until `AreHintsReset` is removed. Use `-SkipTests` until then.
+- **GitHub behavior is not tested here:** the real release page, draft visibility, `releases/latest/download` redirects and pre-release filtering. These need a throwaway GitHub repository. The local changelog page only stands in for the release notes.
+- **Packing locks:** the retry for "being used by another process" has not been provoked on purpose. It was added after a real occurrence, and the normal build path is verified.
 - **Settings:** a sandbox starts clean, but a real install on the host shares `%AppData%\ViscaCamLink`. Do not test updates on a machine where you use the app.
+- **vpk version:** the CLI must match the library. Use `vpk 1.2.161` (see One-time setup).

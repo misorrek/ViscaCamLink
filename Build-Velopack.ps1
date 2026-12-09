@@ -33,6 +33,10 @@
     Test builds only. Base URL of a local update feed, e.g. http://192.168.0.10:8080/ (use the host's LAN
     IP when testing in Windows Sandbox or a VM). Serve the releases\testfeed folder at that URL.
 
+.PARAMETER Clean
+    Test builds only. Deletes everything in releases\testfeed before building. Build 1.0.0 with -Clean, then
+    the next version without it, so vpk can create the delta package.
+
 .EXAMPLE
     .\Build-Velopack.ps1 -Version "1.0.0" -ReleaseNotes .\Docs\RELEASE-NOTES-1.0.0.md
 
@@ -46,7 +50,8 @@ param(
     [string]$Channel = "win",
     [string]$ReleaseNotes,
     [switch]$SkipTests,
-    [string]$TestFeedUrl
+    [string]$TestFeedUrl,
+    [switch]$Clean
 )
 
 $ErrorActionPreference = "Stop"
@@ -60,6 +65,11 @@ $releasesDir  = if ($isTestFeed) { "$PSScriptRoot\releases\testfeed" } else { "$
 
 if ($ReleaseNotes -and -not (Test-Path $ReleaseNotes)) {
     Write-Error "Release notes file not found: $ReleaseNotes"
+    exit 1
+}
+
+if ($Clean -and -not $isTestFeed) {
+    Write-Error "-Clean only applies to test builds (add -TestFeedUrl)."
     exit 1
 }
 
@@ -105,6 +115,10 @@ if (-not (Test-Path $releasesDir)) {
 
 if ($isTestFeed) {
     # Test builds never touch GitHub. Delta packages come from the 1.0.0 test build already in releases\testfeed.
+    if ($Clean) {
+        Get-ChildItem -Path $releasesDir -File | Remove-Item -Force
+        Write-Host "Cleaned $releasesDir (-Clean)." -ForegroundColor DarkGray
+    }
     Write-Host "[2/5] Test build: skipping the GitHub download." -ForegroundColor DarkGray
 } else {
     Write-Host "[2/5] Downloading the previous release (for delta packages)..." -ForegroundColor Yellow
@@ -137,6 +151,15 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
+if (-not $isTestFeed) {
+    # Release builds must not contain the test feed code. The check prints the reason when it fails.
+    & "$PSScriptRoot\Tools\TestFeed\Assert-NoTestFeed.ps1" -Path (Join-Path $publishDir "ViscaCamLink.dll")
+
+    if ($LASTEXITCODE -ne 0) {
+        exit $LASTEXITCODE
+    }
+}
+
 Write-Host ""
 
 # Step 4: Package
@@ -159,11 +182,44 @@ if ($ReleaseNotes) {
     $packArguments += @("--releaseNotes", (Resolve-Path $ReleaseNotes).Path)
 }
 
-& vpk @packArguments
+# Test builds retry when vpk cannot move its output because another process has a file open (seen with the sandbox).
+$maxAttempts = if ($isTestFeed) { 3 } else { 1 }
 
-if ($LASTEXITCODE -ne 0) {
-    Write-Error "vpk pack failed with exit code $LASTEXITCODE"
-    exit $LASTEXITCODE
+for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
+    $packLog = & vpk @packArguments 2>&1
+    $packLog | Out-Host
+    $exitCode = $LASTEXITCODE
+
+    if ($exitCode -eq 0) {
+        break
+    }
+
+    $fileInUse = [bool](($packLog | Out-String) -match "being used by another process")
+    if (-not $fileInUse -or $attempt -eq $maxAttempts) {
+        Write-Error "vpk pack failed with exit code $exitCode"
+        exit $exitCode
+    }
+
+    Write-Warning "vpk could not move its output because a file is in use. Removing this version's partial output and retrying in 15 seconds (attempt $($attempt + 1) of $maxAttempts)."
+    Remove-Item -Path (Join-Path $releasesDir "ViscaCamLink.App-$Version-*") -ErrorAction SilentlyContinue
+    Remove-Item -Path (Join-Path $releasesDir @("ViscaCamLink.App-win-Setup.exe", "ViscaCamLink.App-win-Portable.zip", "RELEASES", "releases.win.json", "assets.win.json")) -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 15
+}
+
+if ($isTestFeed) {
+    # The update dialog's changelog and release-page links point here in test builds (see TestFeed.ChangelogUrl).
+    $notes = if ($ReleaseNotes) { Get-Content -Raw -Path $ReleaseNotes } else { "Local test build $Version. No release notes were given." }
+    $page = @"
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ViscaCamLink $Version (local test)</title></head>
+<body style="font-family: 'Segoe UI', sans-serif; margin: 24px;">
+<h1>ViscaCamLink $Version (local test)</h1>
+<pre style="white-space: pre-wrap;">$([System.Net.WebUtility]::HtmlEncode($notes))</pre>
+</body>
+</html>
+"@
+    Set-Content -Path (Join-Path $releasesDir "changelog-$Version.html") -Value $page -Encoding utf8
 }
 
 Write-Host ""

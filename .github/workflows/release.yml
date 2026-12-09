@@ -52,6 +52,14 @@ jobs:
             .\Build-Velopack.ps1 -Version $version
           }
 
+      - name: Verify the release build has no test feed
+        shell: pwsh
+        run: |
+          .\Tools\TestFeed\Assert-NoTestFeed.ps1 -Path .\publish\ViscaCamLink.dll
+          if ($LASTEXITCODE -ne 0) {
+            throw "The release build contains the test feed marker. Do not publish it."
+          }
+
       - name: Upload GitHub release
         shell: pwsh
         env:

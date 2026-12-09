@@ -44,7 +44,7 @@ public sealed class FileLoggerProviderTests : IDisposable
         var logFilePath = Path.Combine(_logDirectory, "viscacamlink-2026-01-02.log");
 
         File.Exists(logFilePath).ShouldBeTrue();
-        File.ReadAllText(logFilePath).ShouldContain("[INF] TestCategory: Hello");
+        File.ReadAllText(logFilePath).ShouldContain("[INF] [1] TestCategory: Hello");
     }
 
     [Fact]
