@@ -11,7 +11,13 @@ public class VelopackUpdateManager : IVelopackUpdateManager
 {
     public const string RepositoryUrl = "https://github.com/misorrek/ViscaCamLink";
 
-    private readonly UpdateManager _updateManager = new(new GithubSource(RepositoryUrl, accessToken: null, prerelease: false));
+    private readonly UpdateManager _updateManager = new(
+#if TEST_FEED
+        // Test builds only: the local feed from Build-Velopack.ps1 -TestFeedUrl. Release builds never compile this branch.
+        new SimpleWebSource(TestFeed.Url));
+#else
+        new GithubSource(RepositoryUrl, accessToken: null, prerelease: false));
+#endif
 
     public bool IsInstalled => _updateManager.IsInstalled;
 

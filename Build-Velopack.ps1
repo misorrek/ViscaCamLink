@@ -11,6 +11,10 @@
       - the full .nupkg, a delta .nupkg (from 1.0.1 onward) and the releases feed files
     Nothing is uploaded; the upload command is printed at the end.
 
+    With -TestFeedUrl the build is a local test build: no GitHub download, the app is compiled to read
+    its updates from that URL, and the output goes to ./releases/testfeed/ (never uploaded).
+    See Docs/UpdateTesting.md.
+
 .PARAMETER Version
     The semantic version for this release (e.g., "1.0.0").
 
@@ -25,8 +29,15 @@
 .PARAMETER SkipTests
     Skip running the unit tests before publishing.
 
+.PARAMETER TestFeedUrl
+    Test builds only. Base URL of a local update feed, e.g. http://192.168.0.10:8080/ (use the host's LAN
+    IP when testing in Windows Sandbox or a VM). Serve the releases\testfeed folder at that URL.
+
 .EXAMPLE
     .\Build-Velopack.ps1 -Version "1.0.0" -ReleaseNotes .\Docs\RELEASE-NOTES-1.0.0.md
+
+.EXAMPLE
+    .\Build-Velopack.ps1 -Version "1.0.0" -TestFeedUrl http://192.168.0.10:8080/
 #>
 
 param(
@@ -34,7 +45,8 @@ param(
     [string]$Version,
     [string]$Channel = "win",
     [string]$ReleaseNotes,
-    [switch]$SkipTests
+    [switch]$SkipTests,
+    [string]$TestFeedUrl
 )
 
 $ErrorActionPreference = "Stop"
@@ -43,16 +55,32 @@ $repoUrl      = "https://github.com/misorrek/ViscaCamLink"
 $projectDir   = "$PSScriptRoot\ViscaCamLink"
 $testProject  = "$PSScriptRoot\ViscaCamLink.Tests\ViscaCamLink.Tests.csproj"
 $publishDir   = "$PSScriptRoot\publish"
-$releasesDir  = "$PSScriptRoot\releases\velopack"
+$isTestFeed   = [bool]$TestFeedUrl
+$releasesDir  = if ($isTestFeed) { "$PSScriptRoot\releases\testfeed" } else { "$PSScriptRoot\releases\velopack" }
 
 if ($ReleaseNotes -and -not (Test-Path $ReleaseNotes)) {
     Write-Error "Release notes file not found: $ReleaseNotes"
     exit 1
 }
 
+$testFeedPublishArguments = @()
+if ($isTestFeed) {
+    if ($TestFeedUrl -notmatch '^http://[^/\s]+/$') {
+        $TestFeedUrl = $TestFeedUrl.TrimEnd('/') + '/'
+    }
+    if ($TestFeedUrl -notmatch '^http://[^/\s]+/$') {
+        Write-Error "TestFeedUrl must look like http://<host>:<port>/ (got '$TestFeedUrl')."
+        exit 1
+    }
+    $testFeedPublishArguments = @("-p:TestFeedUrl=$TestFeedUrl")
+}
+
 Write-Host "=== ViscaCamLink Velopack Build ===" -ForegroundColor Cyan
 Write-Host "Version: $Version"
 Write-Host "Channel: $Channel"
+if ($isTestFeed) {
+    Write-Host "TEST BUILD - update feed: $TestFeedUrl (output: $releasesDir, do not upload)" -ForegroundColor Magenta
+}
 Write-Host ""
 
 # Step 1: Tests
@@ -75,12 +103,17 @@ if (-not (Test-Path $releasesDir)) {
     New-Item -ItemType Directory -Path $releasesDir -Force | Out-Null
 }
 
-Write-Host "[2/5] Downloading the previous release (for delta packages)..." -ForegroundColor Yellow
-vpk download github --repoUrl $repoUrl --channel $Channel --outputDir $releasesDir
+if ($isTestFeed) {
+    # Test builds never touch GitHub. Delta packages come from the 1.0.0 test build already in releases\testfeed.
+    Write-Host "[2/5] Test build: skipping the GitHub download." -ForegroundColor DarkGray
+} else {
+    Write-Host "[2/5] Downloading the previous release (for delta packages)..." -ForegroundColor Yellow
+    vpk download github --repoUrl $repoUrl --channel $Channel --outputDir $releasesDir
 
-if ($LASTEXITCODE -ne 0) {
-    # Expected for the very first release (nothing published yet); vpk pack then creates a full package only.
-    Write-Warning "vpk download github failed (exit code $LASTEXITCODE); continuing without delta package."
+    if ($LASTEXITCODE -ne 0) {
+        # Expected for the very first release (nothing published yet); vpk pack then creates a full package only.
+        Write-Warning "vpk download github failed (exit code $LASTEXITCODE); continuing without delta package."
+    }
 }
 
 Write-Host ""
@@ -96,6 +129,7 @@ dotnet publish $projectDir\ViscaCamLink.csproj `
     --self-contained `
     -r win-x64 `
     "-p:Version=$Version" `
+    @testFeedPublishArguments `
     -o $publishDir
 
 if ($LASTEXITCODE -ne 0) {
@@ -137,5 +171,9 @@ Write-Host ""
 # Step 5: Summary (upload is manual)
 Write-Host "[5/5] Done! Releases are in: $releasesDir" -ForegroundColor Cyan
 Write-Host ""
-Write-Host "To upload to GitHub Releases, run:" -ForegroundColor DarkGray
-Write-Host "  vpk upload github --repoUrl $repoUrl --token `$env:GITHUB_TOKEN --outputDir $releasesDir --channel $Channel --tag v$Version --releaseName `"ViscaCamLink $Version`" --publish" -ForegroundColor DarkGray
+if ($isTestFeed) {
+    Write-Host "Serve this folder at $TestFeedUrl (see Docs\UpdateTesting.md). Do not upload test builds." -ForegroundColor Magenta
+} else {
+    Write-Host "To upload to GitHub Releases, run:" -ForegroundColor DarkGray
+    Write-Host "  vpk upload github --repoUrl $repoUrl --token `$env:GITHUB_TOKEN --outputDir $releasesDir --channel $Channel --tag v$Version --releaseName `"ViscaCamLink $Version`" --publish" -ForegroundColor DarkGray
+}

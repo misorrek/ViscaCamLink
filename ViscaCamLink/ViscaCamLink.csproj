@@ -44,4 +44,18 @@
     </EmbeddedResource>
   </ItemGroup>
 
+  <!--
+    Test builds only: -p:TestFeedUrl=http://<host-ip>:8080/ compiles in a local update feed instead of GitHub
+    (see Docs/UpdateTesting.md). Never set this for release builds; Build-Velopack.ps1 sets it only with -TestFeedUrl.
+  -->
+  <PropertyGroup Condition="'$(TestFeedUrl)' != ''">
+    <DefineConstants>$(DefineConstants);TEST_FEED</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(TestFeedUrl)' != ''">
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>TestFeedUrl</_Parameter1>
+      <_Parameter2>$(TestFeedUrl)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
 </Project>
