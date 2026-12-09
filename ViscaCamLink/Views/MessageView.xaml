@@ -119,17 +119,13 @@
                     Visibility="{Binding HasSecondaryButton, Converter={StaticResource FalseToCollapsedConverter}}"
                     IsDefault="{Binding IsSecondaryDefault, Mode=OneTime}"
                     IsCancel="True"
-                    Style="{StaticResource DialogButton}"
-                    Width="120"
-                    Height="30"
+                    Style="{StaticResource DialogActionButton}"
                     Margin="0,0,8,0" />
 
             <Button Content="{Binding PrimaryButtonText}"
                     Command="{Binding PrimaryCommand}"
                     IsDefault="{Binding IsPrimaryDefault, Mode=OneTime}"
-                    Style="{StaticResource AccentButton}"
-                    Width="120"
-                    Height="30" />
+                    Style="{StaticResource AccentDialogActionButton}" />
 
         </StackPanel>
 

@@ -10,7 +10,7 @@
         d:DataContext="{d:DesignInstance Type=viewmodels:UpdateDownloadViewModel}"
         Title="{Binding [Common_AppTitle], Source={x:Static localization:TranslationSource.Instance}}"
         Width="400"
-        Height="160"
+        Height="170"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterScreen"
         ContentRendered="Window_ContentRendered"
@@ -25,13 +25,14 @@
         </ResourceDictionary>
     </Window.Resources>
 
-    <Grid Margin="{StaticResource DefaultMargin}">
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <Border Grid.Row="0"
+                Margin="{StaticResource DefaultMargin}"
                 Style="{StaticResource BaseBorder}">
             <Grid Margin="{StaticResource ExtendedMargin}">
 
@@ -42,9 +43,9 @@
                     <TextBlock Text="{Binding VersionText}"
                                Margin="0,4,0,0"
                                Style="{StaticResource BaseTextBlock}" />
-                    <ProgressBar Height="8"
+                    <ProgressBar Height="6"
                                  Margin="0,12,0,0"
-                                 Value="{Binding Progress}"
+                                 Value="{Binding Progress, Mode=OneWay}"
                                  Maximum="100"
                                  IsIndeterminate="{Binding IsIndeterminate}"
                                  Style="{StaticResource BaseProgressBar}" />
@@ -64,19 +65,18 @@
         </Border>
 
         <StackPanel Grid.Row="1"
-                    Margin="0,4,4,0"
+                    Margin="0,0,4,4"
                     HorizontalAlignment="Right"
                     Orientation="Horizontal">
-            <Button Width="80"
-                    Content="{Binding [Updater_Retry], Source={x:Static localization:TranslationSource.Instance}}"
+            <Button Content="{Binding [Updater_Retry], Source={x:Static localization:TranslationSource.Instance}}"
                     Visibility="{Binding HasError, Converter={StaticResource FalseToCollapsedConverter}}"
                     Command="{Binding RetryCommand}"
-                    Style="{StaticResource DialogButton}" />
-            <Button Width="80"
-                    Margin="4,0,0,0"
+                    Style="{StaticResource AccentDialogActionButton}" />
+            <Button Margin="4,0,0,0"
                     Content="{Binding [Common_Cancel], Source={x:Static localization:TranslationSource.Instance}}"
                     Command="{Binding CancelCommand}"
-                    Style="{StaticResource DialogButton}" />
+                    IsCancel="True"
+                    Style="{StaticResource DialogActionButton}" />
         </StackPanel>
     </Grid>
 </Window>

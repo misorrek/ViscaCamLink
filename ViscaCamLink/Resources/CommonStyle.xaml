@@ -349,6 +349,30 @@
         </Style.Triggers>
     </Style>
 
+    <!-- Dialog buttons: every dialog uses these two. MinWidth keeps short labels uniform,
+         while the auto width and padding let longer translations fit. -->
+    <Style x:Key="DialogActionButton"
+           TargetType="{x:Type Button}"
+           BasedOn="{StaticResource DialogButton}">
+        <Setter Property="MinWidth"
+                Value="120" />
+        <Setter Property="Height"
+                Value="32" />
+        <Setter Property="Padding"
+                Value="16,0" />
+    </Style>
+
+    <Style x:Key="AccentDialogActionButton"
+           TargetType="{x:Type Button}"
+           BasedOn="{StaticResource AccentButton}">
+        <Setter Property="MinWidth"
+                Value="120" />
+        <Setter Property="Height"
+                Value="32" />
+        <Setter Property="Padding"
+                Value="16,0" />
+    </Style>
+
     <Style x:Key="LargeButton"
            TargetType="{x:Type Button}"
            BasedOn="{StaticResource BaseButton}">
@@ -1054,16 +1078,54 @@
         </Setter>
     </Style>
 
+    <!-- Pill-shaped bar, like the scrollbar thumb but horizontal. The indicator grows from the left
+         and both ends are rounded. Indeterminate state pulses the indicator. -->
     <Style x:Key="BaseProgressBar"
            TargetType="{x:Type ProgressBar}">
         <Setter Property="Background"
                 Value="{DynamicResource SurfaceRaisedBrush}" />
         <Setter Property="Foreground"
                 Value="{DynamicResource AccentBrush}" />
-        <Setter Property="BorderBrush"
-                Value="{DynamicResource ControlBorderBrush}" />
         <Setter Property="BorderThickness"
-                Value="1" />
+                Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ProgressBar}">
+                    <Grid SnapsToDevicePixels="True">
+                        <Border x:Name="PART_Track"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="3" />
+                        <Border x:Name="PART_Indicator"
+                                HorizontalAlignment="Left"
+                                Background="{TemplateBinding Foreground}"
+                                CornerRadius="3" />
+                    </Grid>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsIndeterminate"
+                                 Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard x:Name="IndeterminatePulse">
+                                    <BeginStoryboard.Storyboard>
+                                        <Storyboard RepeatBehavior="Forever"
+                                                    AutoReverse="True">
+                                            <DoubleAnimation Storyboard.TargetName="PART_Indicator"
+                                                             Storyboard.TargetProperty="Opacity"
+                                                             From="0.35"
+                                                             To="1"
+                                                             Duration="0:0:0.8" />
+                                        </Storyboard>
+                                    </BeginStoryboard.Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <StopStoryboard BeginStoryboardName="IndeterminatePulse" />
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <Style x:Key="BaseTabControl"

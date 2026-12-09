@@ -80,8 +80,12 @@ public partial class VelopackUpdateService(
             await updateManager
                 .DownloadUpdatesAsync(_pendingUpdate, percent => progress?.Report(percent), cancellationToken)
                 .ConfigureAwait(false);
+
+            // Velopack can return normally even though the token was cancelled (the patch step after a delta download
+            // does not observe it). Check here: once WaitExitThenApplyUpdates is called the app shuts down.
+            cancellationToken.ThrowIfCancellationRequested();
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             LogDownloadCancelled(logger, targetVersion);
             throw;

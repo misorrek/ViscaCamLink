@@ -10,7 +10,7 @@
         xmlns:viewmodels="clr-namespace:ViscaCamLink.ViewModels"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=viewmodels:UpdateViewModel}"
-        Title="{Binding [Common_AppTitle], Source={x:Static localization:TranslationSource.Instance}}"          
+        Title="{Binding [Common_AppTitle], Source={x:Static localization:TranslationSource.Instance}}"
         Width="700"
         Height="500"
         ContentRendered="Window_ContentRendered"
@@ -26,90 +26,101 @@
     </Window.Resources>
 
     <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="140" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
-
         <Grid.RowDefinitions>
-            <RowDefinition Height="120" />
-            <RowDefinition Height="22" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="36" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        
-        <Border Grid.Column="0"
-                Grid.Row="0">
 
-            <Image x:Name="UpdateAnimationImage"
-                   Margin="0,20,0,0"
-                   Width="100" 
-                   Height="100" 
-                   HorizontalAlignment="Center" 
-                   VerticalAlignment="Top"
-                   gif:ImageBehavior.AnimatedSource="/Resources/update_available_dialog.gif" 
-                   gif:ImageBehavior.AutoStart="False" />     
-        </Border>
-
-        <StackPanel Grid.Column="1"
-                    Grid.Row="0"
-                    Margin="0,44,0,0"
-                    Orientation="Vertical">
-            <TextBlock Text="{Binding [Updater_NewVersionAvailable], Source={x:Static localization:TranslationSource.Instance}}"
-                       Style="{StaticResource HeaderTextBlock}" />
-
-            <TextBlock Text="{Binding VersionText}" 
-                       FontSize="{StaticResource ButtonFontSize}"
-                       Style="{StaticResource BaseTextBlock}" />
-        </StackPanel>
-
-        <TextBlock Grid.Column="1"
-                   Grid.Row="1"
-                   Margin="0,0,4,0"
-                   Text="{Binding [Updater_Changelog], Source={x:Static localization:TranslationSource.Instance}}"
-                   FontSize="{StaticResource ButtonFontSize}"
-                   Style="{StaticResource BaseTextBlock}" />
-
-        <Border Grid.Column="1"
-                Grid.Row="2"
-                Margin="0,4,4,4"
-                VerticalAlignment="Stretch"
+        <Border Grid.Row="0"
+                Margin="{StaticResource DefaultMargin}"
                 Style="{StaticResource BaseBorder}">
-            <Grid>
-                <wv2:WebView2 x:Name="ChangelogWebView"
-                              Source="{Binding ChangelogUrl}"
-                              CoreWebView2InitializationCompleted="ChangelogWebView_CoreWebView2InitializationCompleted"
-                              NavigationStarting="ChangelogWebView_NavigationStarting"
-                              NavigationCompleted="ChangelogWebView_NavigationCompleted" />
-                <TextBlock x:Name="ChangelogFallback"
-                           Visibility="Collapsed"
+            <Grid Margin="{StaticResource ExtendedMargin}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="140" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="120" />
+                    <RowDefinition Height="22" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Border Grid.Column="0"
+                        Grid.Row="0">
+
+                    <Image x:Name="UpdateAnimationImage"
+                           Margin="0,20,0,0"
+                           Width="100"
+                           Height="100"
                            HorizontalAlignment="Center"
-                           VerticalAlignment="Center"
-                           Style="{StaticResource BaseTextBlock}">
-                    <Hyperlink NavigateUri="{Binding ChangelogUrl}"
-                               RequestNavigate="ChangelogFallback_RequestNavigate">
-                        <Run Text="{Binding [Updater_OpenReleasePage], Source={x:Static localization:TranslationSource.Instance}}" />
-                    </Hyperlink>
-                </TextBlock>
+                           VerticalAlignment="Top"
+                           gif:ImageBehavior.AnimatedSource="/Resources/update_available_dialog.gif"
+                           gif:ImageBehavior.AutoStart="False" />
+                </Border>
+
+                <StackPanel Grid.Column="1"
+                            Grid.Row="0"
+                            Margin="0,44,0,0"
+                            Orientation="Vertical">
+                    <TextBlock Text="{Binding [Updater_NewVersionAvailable], Source={x:Static localization:TranslationSource.Instance}}"
+                               Style="{StaticResource HeaderTextBlock}" />
+
+                    <TextBlock Text="{Binding VersionText}"
+                               FontSize="{StaticResource ButtonFontSize}"
+                               Style="{StaticResource BaseTextBlock}" />
+                </StackPanel>
+
+                <TextBlock Grid.Column="1"
+                           Grid.Row="1"
+                           Margin="0,0,4,0"
+                           Text="{Binding [Updater_Changelog], Source={x:Static localization:TranslationSource.Instance}}"
+                           FontSize="{StaticResource ButtonFontSize}"
+                           Style="{StaticResource BaseTextBlock}" />
+
+                <!-- Padding keeps the WebView's square corners clear of the rounded border line.
+                     WebView2 is a native window, so WPF cannot clip it to a rounded shape. -->
+                <Border Grid.Column="1"
+                        Grid.Row="2"
+                        Margin="0,4,0,0"
+                        Padding="2"
+                        VerticalAlignment="Stretch"
+                        Style="{StaticResource BaseBorder}">
+                    <Grid>
+                        <wv2:WebView2 x:Name="ChangelogWebView"
+                                      Source="{Binding ChangelogUrl}"
+                                      CoreWebView2InitializationCompleted="ChangelogWebView_CoreWebView2InitializationCompleted"
+                                      NavigationStarting="ChangelogWebView_NavigationStarting"
+                                      NavigationCompleted="ChangelogWebView_NavigationCompleted" />
+                        <TextBlock x:Name="ChangelogFallback"
+                                   Visibility="Collapsed"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Style="{StaticResource BaseTextBlock}">
+                            <Hyperlink NavigateUri="{Binding ChangelogUrl}"
+                                       RequestNavigate="ChangelogFallback_RequestNavigate">
+                                <Run Text="{Binding [Updater_OpenReleasePage], Source={x:Static localization:TranslationSource.Instance}, Mode=OneWay}" />
+                            </Hyperlink>
+                        </TextBlock>
+                    </Grid>
+                </Border>
             </Grid>
         </Border>
 
-        <StackPanel Grid.Column="1"
-                    Grid.Row="3"
+        <StackPanel Grid.Row="1"
                     Margin="0,0,4,4"
                     HorizontalAlignment="Right"
                     Orientation="Horizontal">
 
-            <Button Width="140"
-                    Content="{Binding [Updater_Update], Source={x:Static localization:TranslationSource.Instance}}"
+            <Button Content="{Binding [Updater_Update], Source={x:Static localization:TranslationSource.Instance}}"
                     Command="{Binding UpdateCommand}"
-                    Style="{StaticResource AccentButton}" />
+                    Style="{StaticResource AccentDialogActionButton}" />
 
-            <Button Width="120"
-                    Margin="4,0,0,0"
-                    Content="{Binding [Common_Cancel], Source={x:Static localization:TranslationSource.Instance}}" 
+            <Button Margin="4,0,0,0"
+                    Content="{Binding [Common_Cancel], Source={x:Static localization:TranslationSource.Instance}}"
                     Command="{Binding CancelCommand}"
-                    Style="{StaticResource DialogButton}" />
+                    IsCancel="True"
+                    Style="{StaticResource DialogActionButton}" />
         </StackPanel>
     </Grid>
 </Window>
