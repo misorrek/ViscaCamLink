@@ -1,0 +1,48 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "ViscaCamLink",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build solution",
+      "program": "${workspaceFolder}/ViscaCamLink/bin/Debug/net11.0-windows/ViscaCamLink.exe",
+      "args": [],
+      "cwd": "${workspaceFolder}/ViscaCamLink",
+      "console": "internalConsole",
+      "stopAtEntry": false
+    },
+    {
+      "name": "ViscaCamLink.Simulator",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build solution",
+      "program": "${workspaceFolder}/ViscaCamLink.Simulator/bin/Debug/net11.0-windows/ViscaCamLink.Simulator.exe",
+      "args": [],
+      "cwd": "${workspaceFolder}/ViscaCamLink.Simulator",
+      "console": "internalConsole",
+      "stopAtEntry": false
+    },
+    {
+      "name": "ViscaCamLink.Tests",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build solution",
+      "program": "${workspaceFolder}/ViscaCamLink.Tests/bin/Debug/net11.0-windows/ViscaCamLink.Tests.exe",
+      "args": [],
+      "cwd": "${workspaceFolder}/ViscaCamLink.Tests/bin/Debug/net11.0-windows",
+      "console": "integratedTerminal",
+      "stopAtEntry": false
+    }
+  ],
+  "compounds": [
+    {
+      "name": "ViscaCamLink + Simulator",
+      "configurations": [
+        "ViscaCamLink.Simulator",
+        "ViscaCamLink"
+      ],
+      "stopAll": true
+    }
+  ]
+}
