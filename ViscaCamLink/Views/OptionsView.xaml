@@ -127,12 +127,11 @@
                               Style="{StaticResource BaseComboBox}"
                               ItemContainerStyle="{StaticResource BaseComboBoxItem}" />
 
-                    <!-- Wrapper keeps the 32 px row height while the whole row can collapse -->
+                    <!-- Wrapper keeps the 32 px row height -->
                     <Grid Grid.Column="0"
                           Grid.ColumnSpan="2"
                           Grid.Row="3"
-                          Height="32"
-                          Visibility="{Binding IsCompactViewAvailable, Converter={StaticResource FalseToCollapsedConverter}}">
+                          Height="32">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="140" />
