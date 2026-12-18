@@ -17,6 +17,10 @@
                 <ResourceDictionary Source="/ViscaCamLink;component/Resources/CommonStyle.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
+            <converters:BoolAndConverter x:Key="BoolAndConverter" />
+
+            <converters:NotMinimizedConverter x:Key="NotMinimizedConverter" />
+
             <converters:IntEqualsToVisibilityConverter x:Key="IntEqualsToCollapsedConverter"
                                                        TrueValue="Collapsed"
                                                        FalseValue="Visible" />
@@ -89,10 +93,20 @@
             <Popup PlacementTarget="{Binding ElementName=MemorySetButton}"
                    Placement="Top"
                    HorizontalOffset="-4"
-                   IsOpen="{Binding IsMemoryInfoVisible, Mode=OneWay}"
                    StaysOpen="True"
                    AllowsTransparency="True"
                    PopupAnimation="Fade">
+                <!-- Open only while the main window is shown: while the compact view is active the main window is
+                     minimized, and this popup would otherwise appear at the screen's top-left corner as well. -->
+                <Popup.IsOpen>
+                    <MultiBinding Converter="{StaticResource BoolAndConverter}"
+                                  Mode="OneWay">
+                        <Binding Path="IsMemoryInfoVisible" />
+                        <Binding Path="WindowState"
+                                 RelativeSource="{RelativeSource AncestorType=Window}"
+                                 Converter="{StaticResource NotMinimizedConverter}" />
+                    </MultiBinding>
+                </Popup.IsOpen>
                 <Border Background="{DynamicResource SurfaceRaisedBrush}"
                         BorderBrush="{DynamicResource BorderBrush}"
                         BorderThickness="1"

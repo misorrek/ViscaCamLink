@@ -17,54 +17,12 @@
                 <ResourceDictionary Source="/ViscaCamLink;component/Resources/CommonStyle.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
-            <interface:Triggers x:Key="MoveTriggers" x:Shared="False">
-                <behaviors:EventTrigger EventName="PreviewMouseLeftButtonDown">
-                    <behaviors:InvokeCommandAction Command="{Binding MoveBeginCommand}" PassEventArgsToCommand="True" />
-                </behaviors:EventTrigger>
-                <behaviors:EventTrigger EventName="PreviewMouseLeftButtonUp">
-                    <behaviors:InvokeCommandAction Command="{Binding MoveEndCommand}" PassEventArgsToCommand="True" />
-                </behaviors:EventTrigger>
-                <behaviors:EventTrigger EventName="LostMouseCapture">
-                    <behaviors:InvokeCommandAction Command="{Binding MoveEndCommand}" />
-                </behaviors:EventTrigger>
-            </interface:Triggers>
-
-            <Style x:Key="MoveButton"
-                   TargetType="{x:Type Button}"
-                   BasedOn="{StaticResource LargeButton}">
-                <Setter Property="Margin" Value="4,4,0,0" />
-                <Setter Property="interface:SupplementaryInteraction.Triggers"
-                        Value="{StaticResource MoveTriggers}" />
-                <Style.Triggers>
-                    <Trigger Property="Grid.Column" Value="0">
-                        <Setter Property="Margin" Value="0,4,0,0" />
-                    </Trigger>
-                    <DataTrigger Binding="{Binding DataContext.Presets.IsSettingMemory,
-                                                   RelativeSource={RelativeSource AncestorType=Window}}"
-                                 Value="True">
-                        <Setter Property="IsEnabled" Value="False" />
-                    </DataTrigger>
-                    <DataTrigger Binding="{Binding IsMousePanning}" Value="True">
-                        <Setter Property="IsEnabled" Value="False" />
-                    </DataTrigger>
-                </Style.Triggers>
-            </Style>
-
-            <Style x:Key="MousePadButton"
-                   TargetType="{x:Type Button}"
-                   BasedOn="{StaticResource LargeButton}">
-                <Setter Property="Margin" Value="4,4,0,0" />
-                <Style.Triggers>
-                    <DataTrigger Binding="{Binding DataContext.Presets.IsSettingMemory,
-                                                   RelativeSource={RelativeSource AncestorType=Window}}"
-                                 Value="True">
-                        <Setter Property="IsEnabled" Value="False" />
-                    </DataTrigger>
-                    <DataTrigger Binding="{Binding IsMousePanning}" Value="True">
-                        <Setter Property="Background" Value="{DynamicResource PressedBackgroundBrush}" />
-                        <Setter Property="BorderBrush" Value="{DynamicResource FocusBorderBrush}" />
-                    </DataTrigger>
-                </Style.Triggers>
+            <Style x:Key="MoveButtonPath"
+                   TargetType="{x:Type Path}"
+                   BasedOn="{StaticResource Icon16Path}">
+                <Setter Property="Tag"
+                        Value="{Binding (Button.Tag),
+                                        RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Button}}}" />
             </Style>
 
             <Style x:Key="HomeButton"
@@ -77,38 +35,6 @@
                         <Setter Property="IsEnabled" Value="False" />
                     </DataTrigger>
                     <DataTrigger Binding="{Binding IsMousePanning}" Value="True">
-                        <Setter Property="IsEnabled" Value="False" />
-                    </DataTrigger>
-                </Style.Triggers>
-            </Style>
-
-            <Style x:Key="MoveButtonPath"
-                   TargetType="{x:Type Path}"
-                   BasedOn="{StaticResource Icon16Path}">
-                <Setter Property="Tag"
-                        Value="{Binding (Button.Tag),
-                                        RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Button}}}" />
-            </Style>
-
-            <Style x:Key="SpeedButton"
-                   TargetType="{x:Type Button}"
-                   BasedOn="{StaticResource BorderlessButton}">
-                <Style.Triggers>
-                    <DataTrigger Binding="{Binding DataContext.Presets.IsSettingMemory,
-                                                   RelativeSource={RelativeSource AncestorType=Window}}"
-                                 Value="True">
-                        <Setter Property="IsEnabled" Value="False" />
-                    </DataTrigger>
-                </Style.Triggers>
-            </Style>
-
-            <Style x:Key="SpeedSlider"
-                   TargetType="{x:Type Slider}"
-                   BasedOn="{StaticResource HorizontalSlider}">
-                <Style.Triggers>
-                    <DataTrigger Binding="{Binding DataContext.Presets.IsSettingMemory,
-                                                   RelativeSource={RelativeSource AncestorType=Window}}"
-                                 Value="True">
                         <Setter Property="IsEnabled" Value="False" />
                     </DataTrigger>
                 </Style.Triggers>

@@ -47,6 +47,20 @@ public partial class CompactWindow : Window
     private void CloseButton_Click(object sender, RoutedEventArgs eventArgs)
         => _coordinator.CloseApplication();
 
+    // Save mode is cancelled from the title bar's save button only while the presets tab is shown,
+    // so leaving that tab ends it. Otherwise movement and zoom would stay disabled with no way to cancel.
+    private void CompactTabs_SelectionChanged(object sender, SelectionChangedEventArgs eventArgs)
+    {
+        const int PresetsTabIndex = 0;
+
+        if (sender is TabControl tabs &&
+            tabs.SelectedIndex != PresetsTabIndex &&
+            DataContext is ViscaCamLinkViewModel viewModel)
+        {
+            viewModel.Presets.CancelEditMode();
+        }
+    }
+
     private void Window_Deactivated(object sender, EventArgs eventArgs)
     {
         if (DataContext is ViscaCamLinkViewModel viewModel)

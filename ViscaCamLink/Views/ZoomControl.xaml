@@ -3,8 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:behaviors="http://schemas.microsoft.com/xaml/behaviors"
-             xmlns:interface="clr-namespace:ViscaCamLink.Infrastructure.Abstractions"
              xmlns:localization="clr-namespace:ViscaCamLink.Infrastructure.Localization"
              xmlns:types="clr-namespace:ViscaCamLink.Visca.Types"
              xmlns:viewmodels="clr-namespace:ViscaCamLink.ViewModels"
@@ -16,60 +14,6 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="/ViscaCamLink;component/Resources/CommonStyle.xaml" />
             </ResourceDictionary.MergedDictionaries>
-
-            <interface:Triggers x:Key="ZoomTriggers" x:Shared="False">
-                <behaviors:EventTrigger EventName="PreviewMouseLeftButtonDown">
-                    <behaviors:InvokeCommandAction Command="{Binding ZoomCommand}" PassEventArgsToCommand="True" />
-                </behaviors:EventTrigger>
-                <behaviors:EventTrigger EventName="PreviewMouseLeftButtonUp">
-                    <behaviors:InvokeCommandAction Command="{Binding ZoomCommand}" PassEventArgsToCommand="True" />
-                </behaviors:EventTrigger>
-                <behaviors:EventTrigger EventName="LostMouseCapture">
-                    <behaviors:InvokeCommandAction Command="{Binding StopZoomCommand}" />
-                </behaviors:EventTrigger>
-            </interface:Triggers>
-
-            <Style x:Key="ZoomButton"
-                   TargetType="{x:Type Button}"
-                   BasedOn="{StaticResource LargeButton}">
-                <Setter Property="Margin" Value="4,4,0,0" />
-                <Setter Property="interface:SupplementaryInteraction.Triggers"
-                        Value="{StaticResource ZoomTriggers}" />
-                <Style.Triggers>
-                    <Trigger Property="Grid.Column" Value="0">
-                        <Setter Property="Margin" Value="0,4,0,0" />
-                    </Trigger>
-                    <DataTrigger Binding="{Binding DataContext.Presets.IsSettingMemory,
-                                                   RelativeSource={RelativeSource AncestorType=Window}}"
-                                 Value="True">
-                        <Setter Property="IsEnabled" Value="False" />
-                    </DataTrigger>
-                </Style.Triggers>
-            </Style>
-
-            <Style x:Key="SpeedButton"
-                   TargetType="{x:Type Button}"
-                   BasedOn="{StaticResource BorderlessButton}">
-                <Style.Triggers>
-                    <DataTrigger Binding="{Binding DataContext.Presets.IsSettingMemory,
-                                                   RelativeSource={RelativeSource AncestorType=Window}}"
-                                 Value="True">
-                        <Setter Property="IsEnabled" Value="False" />
-                    </DataTrigger>
-                </Style.Triggers>
-            </Style>
-
-            <Style x:Key="SpeedSlider"
-                   TargetType="{x:Type Slider}"
-                   BasedOn="{StaticResource HorizontalSlider}">
-                <Style.Triggers>
-                    <DataTrigger Binding="{Binding DataContext.Presets.IsSettingMemory,
-                                                   RelativeSource={RelativeSource AncestorType=Window}}"
-                                 Value="True">
-                        <Setter Property="IsEnabled" Value="False" />
-                    </DataTrigger>
-                </Style.Triggers>
-            </Style>
         </ResourceDictionary>
     </UserControl.Resources>
 

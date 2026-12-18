@@ -21,21 +21,6 @@
             <converters:ConnectionStatusToBoolConverter x:Key="ConnectionStatusOkToBoolConverter" />
             <converters:PowerStatusToStatusLevelConverter x:Key="PowerStatusToStatusLevelConverter" />
 
-            <Style x:Key="StatusDot"
-                   TargetType="{x:Type Ellipse}">
-                <Setter Property="Fill" Value="{DynamicResource StatusUnknownBrush}" />
-                <Style.Triggers>
-                    <Trigger Property="Tag" Value="{x:Static converters:StatusLevel.Ok}">
-                        <Setter Property="Fill" Value="{DynamicResource StatusOkBrush}" />
-                    </Trigger>
-                    <Trigger Property="Tag" Value="{x:Static converters:StatusLevel.Warning}">
-                        <Setter Property="Fill" Value="{DynamicResource StatusWarningBrush}" />
-                    </Trigger>
-                    <Trigger Property="Tag" Value="{x:Static converters:StatusLevel.Error}">
-                        <Setter Property="Fill" Value="{DynamicResource StatusErrorBrush}" />
-                    </Trigger>
-                </Style.Triggers>
-            </Style>
 
             <converters:BoolAndConverter x:Key="BoolAndConverter" />
             <converters:ValueConverterGroup x:Key="ConnectionStatusFailedToVisibilityVisibleConverter">
@@ -46,14 +31,6 @@
 
             <s:Boolean x:Key="True">True</s:Boolean>
 
-            <Storyboard x:Key="FadeAnimation" 
-                        RepeatBehavior="Forever">
-                <DoubleAnimation Storyboard.TargetProperty="Opacity"
-                                 From="1" To="0" Duration="0:0:0.5"/>
-                <DoubleAnimation Storyboard.TargetProperty="Opacity"
-                                 From="0" To="1" Duration="0:0:0.5"
-                                 BeginTime="0:0:0.5"/>
-            </Storyboard>
         </ResourceDictionary>
     </UserControl.Resources>
 

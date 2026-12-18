@@ -331,6 +331,15 @@ namespace ViscaCamLink.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Save: press it, then a preset, to store the current position in that preset. Press it again to cancel..
+        /// </summary>
+        public static string Compact_Tooltip_Save {
+            get {
+                return ResourceManager.GetString("Compact_Tooltip_Save", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Edit address.
         /// </summary>
         public static string Connection_Edit {

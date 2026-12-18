@@ -4,9 +4,11 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:behaviors="http://schemas.microsoft.com/xaml/behaviors"
-        xmlns:interface="clr-namespace:ViscaCamLink.Infrastructure.Abstractions"
+        xmlns:converters="clr-namespace:ViscaCamLink.Converters"
         xmlns:localization="clr-namespace:ViscaCamLink.Infrastructure.Localization"
+        xmlns:system="clr-namespace:System;assembly=mscorlib"
         xmlns:types="clr-namespace:ViscaCamLink.Visca.Types"
+        xmlns:visca="clr-namespace:ViscaCamLink.Visca.Types"
         xmlns:viewmodels="clr-namespace:ViscaCamLink.ViewModels"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=viewmodels:ViscaCamLinkViewModel}"
@@ -15,8 +17,8 @@
         Background="Transparent"
         ResizeMode="NoResize"
         Topmost="True"
-        Width="150"
-        Height="200"
+        Width="350"
+        Height="264"
         ShowInTaskbar="True"
         Deactivated="Window_Deactivated"
         Activated="Window_Activated">
@@ -27,132 +29,161 @@
                 <ResourceDictionary Source="/ViscaCamLink;component/Resources/CommonStyle.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- Title-bar button: borderless, fits 20×20, transparent bg -->
+            <converters:IntEqualsToVisibilityConverter x:Key="IntEqualsToVisibleConverter"
+                                                       TrueValue="Visible"
+                                                       FalseValue="Collapsed" />
+
+            <converters:ConnectionStatusToStatusLevelConverter x:Key="ConnectionStatusToStatusLevelConverter" />
+
+            <!-- Index of the presets tab; the save button is shown only while it is selected. -->
+            <system:Int32 x:Key="PresetsTabIndex">0</system:Int32>
+
+            <!-- Title-bar button: borderless, 40×32 slot with a 2px gap on each side. The hover
+                 highlight is inset 4px from the title bar's top and bottom edges. -->
             <Style x:Key="TitleBarButton"
                    TargetType="{x:Type Button}"
                    BasedOn="{StaticResource BorderlessButton}">
-                <Setter Property="Width" Value="20" />
-                <Setter Property="Height" Value="20" />
+                <Setter Property="Width" Value="40" />
+                <Setter Property="Height" Value="32" />
+                <Setter Property="Margin" Value="2,0" />
                 <Setter Property="Padding" Value="0" />
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="HorizontalContentAlignment" Value="Center" />
                 <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border x:Name="Border"
+                                    Margin="0,4"
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="{StaticResource DefaultCornerRadius}">
+                                <ContentPresenter HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center" />
+                            </Border>
+
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsEnabled"
+                                         Value="False">
+                                    <Setter TargetName="Border"
+                                            Property="Opacity"
+                                            Value="0.5" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
             </Style>
 
-            <!-- Icon path style with white fill for use on dark title bar -->
+            <!-- Title-bar glyph: 12px, white on the dark title bar -->
             <Style x:Key="TitleBarIconPath"
                    TargetType="{x:Type Path}"
                    BasedOn="{StaticResource Icon12Path}">
                 <Setter Property="Fill" Value="{DynamicResource SidebarContentBrush}" />
             </Style>
-
-            <!-- Movement triggers (x:Shared="False" → each button gets its own instance) -->
-            <interface:Triggers x:Key="CompactMoveTriggers" x:Shared="False">
-                <behaviors:EventTrigger EventName="PreviewMouseLeftButtonDown">
-                    <behaviors:InvokeCommandAction Command="{Binding MoveBeginCommand}"
-                                                   PassEventArgsToCommand="True" />
-                </behaviors:EventTrigger>
-                <behaviors:EventTrigger EventName="PreviewMouseLeftButtonUp">
-                    <behaviors:InvokeCommandAction Command="{Binding MoveEndCommand}"
-                                                   PassEventArgsToCommand="True" />
-                </behaviors:EventTrigger>
-                <behaviors:EventTrigger EventName="LostMouseCapture">
-                    <behaviors:InvokeCommandAction Command="{Binding MoveEndCommand}" />
-                </behaviors:EventTrigger>
-            </interface:Triggers>
-
-            <!-- Direction button style -->
-            <Style x:Key="CompactMoveButton"
-                   TargetType="{x:Type Button}"
-                   BasedOn="{StaticResource BaseButton}">
-                <Setter Property="interface:SupplementaryInteraction.Triggers"
-                        Value="{StaticResource CompactMoveTriggers}" />
-                <Style.Triggers>
-                    <DataTrigger Binding="{Binding IsMousePanning}" Value="True">
-                        <Setter Property="IsEnabled" Value="False" />
-                    </DataTrigger>
-                </Style.Triggers>
-            </Style>
-
-            <!-- Mouse-pan pad button style -->
-            <Style x:Key="CompactMousePadButton"
-                   TargetType="{x:Type Button}"
-                   BasedOn="{StaticResource BaseButton}">
-                <Style.Triggers>
-                    <DataTrigger Binding="{Binding IsMousePanning}" Value="True">
-                        <Setter Property="Background" Value="{DynamicResource PressedBackgroundBrush}" />
-                        <Setter Property="BorderBrush" Value="{DynamicResource FocusBorderBrush}" />
-                    </DataTrigger>
-                </Style.Triggers>
-            </Style>
-
-            <!-- Zoom triggers (x:Shared="False" → each button gets its own instance) -->
-            <interface:Triggers x:Key="CompactZoomTriggers" x:Shared="False">
-                <behaviors:EventTrigger EventName="PreviewMouseLeftButtonDown">
-                    <behaviors:InvokeCommandAction Command="{Binding ZoomCommand}"
-                                                   PassEventArgsToCommand="True" />
-                </behaviors:EventTrigger>
-                <behaviors:EventTrigger EventName="PreviewMouseLeftButtonUp">
-                    <behaviors:InvokeCommandAction Command="{Binding ZoomCommand}"
-                                                   PassEventArgsToCommand="True" />
-                </behaviors:EventTrigger>
-                <behaviors:EventTrigger EventName="LostMouseCapture">
-                    <behaviors:InvokeCommandAction Command="{Binding StopZoomCommand}" />
-                </behaviors:EventTrigger>
-            </interface:Triggers>
-
-            <!-- Zoom button style -->
-            <Style x:Key="CompactZoomButton"
-                   TargetType="{x:Type Button}"
-                   BasedOn="{StaticResource BaseButton}">
-                <Setter Property="interface:SupplementaryInteraction.Triggers"
-                        Value="{StaticResource CompactZoomTriggers}" />
-            </Style>
         </ResourceDictionary>
     </Window.Resources>
 
-    <!-- Root border: rounded corners + drop shadow -->
-    <Border CornerRadius="12"
-            Margin="4"
-            Background="{DynamicResource SurfaceBrush}">
+    <!-- Outer frame: drop shadow only. The title bar and the body are separate shapes that meet
+         at the title bar's bottom edge: the title bar rounds only its top corners and the body
+         only its bottom corners. One rounded edge per corner avoids the light fringe that two
+         overlapping antialiased edges produce. -->
+    <Border Margin="4">
         <Border.Effect>
-            <DropShadowEffect ShadowDepth="2"
+            <DropShadowEffect ShadowDepth="0"
                               BlurRadius="8"
-                              Opacity="0.4"
-                              Direction="270" />
+                              Opacity="0.4" />
         </Border.Effect>
 
         <DockPanel>
             <!-- Title bar (draggable region) -->
             <Border DockPanel.Dock="Top"
-                    Height="28"
+                    Height="32"
                     Background="{DynamicResource SidebarBrush}"
-                    CornerRadius="12,12,0,0"
+                    CornerRadius="8,8,0,0"
                     MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
                 <DockPanel LastChildFill="False"
                            Margin="2,0">
 
-                    <!-- Profile navigation (left) -->
-                    <Button DockPanel.Dock="Left"
-                            Command="{Binding Connection.PrevCameraCommand}"
-                            ToolTip="{Binding [CameraProfile_Previous], Source={x:Static localization:TranslationSource.Instance}}"
-                            Style="{StaticResource TitleBarButton}">
-                        <Path Data="{StaticResource Angle}"
-                              Style="{StaticResource TitleBarIconPath}" />
-                    </Button>
-                    <Button DockPanel.Dock="Left"
-                            Command="{Binding Connection.NextCameraCommand}"
-                            ToolTip="{Binding [CameraProfile_Next], Source={x:Static localization:TranslationSource.Instance}}"
-                            Style="{StaticResource TitleBarButton}">
-                        <Path Data="{StaticResource Angle}"
-                              Style="{StaticResource TitleBarIconPath}">
-                            <Path.RenderTransform>
-                                <RotateTransform Angle="180" CenterX="6" CenterY="6" />
-                            </Path.RenderTransform>
+                    <!-- Connection indicator (left): same dot and behaviour as the main window's connection row -->
+                    <Grid DockPanel.Dock="Left"
+                          Width="24"
+                          Margin="2,0,0,0">
+                        <Ellipse Width="12"
+                                 Height="12"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Center"
+                                 Tag="{Binding Connection.ConnectionStatus,
+                                               Converter={StaticResource ConnectionStatusToStatusLevelConverter}}">
+                            <!-- The title bar is always dark, so the indicator always uses the dark theme's status colours,
+                                 whatever theme the rest of the app uses. -->
+                            <Ellipse.Resources>
+                                <ResourceDictionary Source="/ViscaCamLink;component/Resources/DarkTheme.xaml" />
+                            </Ellipse.Resources>
+                            <Ellipse.Style>
+                                <Style TargetType="{x:Type Ellipse}"
+                                       BasedOn="{StaticResource StatusDot}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Connection.ConnectionStatus}"
+                                                     Value="{x:Static visca:ConnectionStatus.Working}">
+                                            <DataTrigger.EnterActions>
+                                                <BeginStoryboard x:Name="FadeAnimationStoryboard"
+                                                                 Storyboard="{StaticResource FadeAnimation}" />
+                                            </DataTrigger.EnterActions>
+                                            <DataTrigger.ExitActions>
+                                                <StopStoryboard BeginStoryboardName="FadeAnimationStoryboard" />
+                                            </DataTrigger.ExitActions>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                    </Grid>
+
+                    <!-- Preset save (presets tab only) -->
+                    <Button x:Name="MemorySetButton"
+                            DockPanel.Dock="Left"
+                            Margin="0"
+                            Command="{Binding Presets.MemorySetCommand}">
+                        <Button.Visibility>
+                            <MultiBinding Converter="{StaticResource IntEqualsToVisibleConverter}">
+                                <Binding ElementName="CompactTabs"
+                                         Path="SelectedIndex" />
+                                <Binding Source="{StaticResource PresetsTabIndex}" />
+                            </MultiBinding>
+                        </Button.Visibility>
+                        <Button.Style>
+                            <Style TargetType="{x:Type Button}"
+                                   BasedOn="{StaticResource TitleBarButton}">
+                                <Setter Property="ToolTip"
+                                        Value="{Binding [Compact_Tooltip_Save], Source={x:Static localization:TranslationSource.Instance}}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Presets.IsSettingMemory}"
+                                                 Value="True">
+                                        <Setter Property="ToolTip"
+                                                Value="{Binding [Presets_CancelSave], Source={x:Static localization:TranslationSource.Instance}}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <Path>
+                            <Path.Style>
+                                <Style TargetType="{x:Type Path}"
+                                       BasedOn="{StaticResource TitleBarIconPath}">
+                                    <Setter Property="Data"
+                                            Value="{StaticResource Disk}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Presets.IsSettingMemory}"
+                                                     Value="True">
+                                            <Setter Property="Data"
+                                                    Value="{StaticResource Cross}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Path.Style>
                         </Path>
                     </Button>
 
-                    <!-- Chrome: Close (rightmost) -->
+                    <!-- Chrome (rightmost first): Close, Maximize (restore main window), Minimize -->
                     <Button DockPanel.Dock="Right"
                             Click="CloseButton_Click"
                             ToolTip="{Binding [Compact_Close], Source={x:Static localization:TranslationSource.Instance}}"
@@ -161,272 +192,430 @@
                               Style="{StaticResource TitleBarIconPath}" />
                     </Button>
 
-                    <!-- Chrome: Maximize (restore main window) -->
                     <Button DockPanel.Dock="Right"
                             Click="MaximizeButton_Click"
                             ToolTip="{Binding [Compact_Maximize], Source={x:Static localization:TranslationSource.Instance}}"
                             Style="{StaticResource TitleBarButton}">
-                        <Border Width="10"
-                                Height="10"
-                                BorderBrush="{DynamicResource SidebarContentBrush}"
-                                BorderThickness="1.5" />
+                        <Path Data="{StaticResource Maximize}"
+                              Style="{StaticResource TitleBarIconPath}" />
                     </Button>
 
-                    <!-- Chrome: Minimize -->
                     <Button DockPanel.Dock="Right"
                             Click="MinimizeButton_Click"
                             ToolTip="{Binding [Compact_Minimize], Source={x:Static localization:TranslationSource.Instance}}"
                             Style="{StaticResource TitleBarButton}">
-                        <Rectangle Width="10"
-                                   Height="2"
-                                   Fill="{DynamicResource SidebarContentBrush}" />
+                        <Path Data="{StaticResource Minimize}"
+                              Style="{StaticResource TitleBarIconPath}" />
                     </Button>
+
+                    <!-- Save-mode hint: anchored under the save button, like the main presets header -->
+                    <Popup PlacementTarget="{Binding ElementName=MemorySetButton}"
+                           Placement="Bottom"
+                           IsOpen="{Binding Presets.IsMemoryInfoVisible, Mode=OneWay}"
+                           StaysOpen="True"
+                           AllowsTransparency="True"
+                           PopupAnimation="Fade">
+                        <Border Background="{DynamicResource SurfaceRaisedBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="8,4">
+                            <Border.Effect>
+                                <DropShadowEffect ShadowDepth="2" BlurRadius="6" Opacity="0.2" />
+                            </Border.Effect>
+                            <TextBlock Text="{Binding Presets.MemoryInfo}"
+                                       Foreground="{DynamicResource TextBrush}"
+                                       FontSize="{StaticResource DefaultFontSize}"
+                                       FontFamily="{StaticResource DefaultFontFamily}"
+                                       FontWeight="{StaticResource DefaultFontWeight}" />
+                        </Border>
+                    </Popup>
                 </DockPanel>
             </Border>
 
-            <!-- Tab control -->
-            <TabControl Style="{StaticResource BaseTabControl}"
-                        ItemContainerStyle="{StaticResource BaseTabItem}"
-                        TabStripPlacement="Top"
-                        Padding="2,2,2,2">
+            <!-- Body: bottom corners rounded, the rest square so it meets the title bar exactly -->
+            <Border Background="{DynamicResource SurfaceBrush}"
+                    CornerRadius="0,0,8,8">
+                <!-- Tabs: icon buttons above a bordered section each -->
+                <TabControl x:Name="CompactTabs"
+                            Style="{StaticResource BaseTabControl}"
+                            ItemContainerStyle="{StaticResource BaseTabItem}"
+                            SelectionChanged="CompactTabs_SelectionChanged">
 
-                <!-- Presets tab -->
-                <TabItem Header="{Binding [Compact_Tab_Presets], Source={x:Static localization:TranslationSource.Instance}}"
-                         DataContext="{Binding Presets}">
-                    <ScrollViewer Style="{StaticResource BaseScrollViewerStyle}"
-                                  VerticalScrollBarVisibility="Auto"
-                                  HorizontalScrollBarVisibility="Disabled">
-                        <ItemsControl ItemsSource="{Binding Presets}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <UniformGrid Columns="2" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Button Content="{Binding Name}"
-                                            Height="26"
-                                            Margin="1"
-                                            FontSize="10"
-                                            Command="{Binding DataContext.MemoryCommand,
-                                                              RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                            CommandParameter="{Binding SlotIndex}"
-                                            Style="{StaticResource BaseButton}" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
-                </TabItem>
+                    <!-- Presets tab -->
+                    <!-- The tooltip sits on the header icon, not on the TabItem: a TabItem tooltip is inherited by the
+                         buttons in its content (for example the zoom buttons). -->
+                    <TabItem DataContext="{Binding Presets}">
+                        <TabItem.Header>
+                            <Border Background="Transparent"
+                                    ToolTip="{Binding [Compact_Tab_Presets], Source={x:Static localization:TranslationSource.Instance}}">
+                                <Path Data="{StaticResource Numpad}"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"
+                                      Style="{StaticResource Icon16Path}" />
+                            </Border>
+                        </TabItem.Header>
 
-                <!-- Movement tab -->
-                <TabItem Header="{Binding [Compact_Tab_Movement], Source={x:Static localization:TranslationSource.Instance}}"
-                         DataContext="{Binding Movement}">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="*" />
-                            <RowDefinition Height="*" />
-                            <RowDefinition Height="*" />
-                            <RowDefinition Height="28" />
-                        </Grid.RowDefinitions>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource BaseBorder}">
+                            <DockPanel Margin="2">
+                                <!-- Preset 0 full-width at top (standard layout) -->
+                                <Grid DockPanel.Dock="Top"
+                                      Height="40"
+                                      Margin="2"
+                                      Visibility="{Binding UseNumpadLayout,
+                                                           Converter={StaticResource TrueToCollapsedConverter}}">
+                                    <Button Content="{Binding DedicatedPreset.Name}"
+                                            Command="{Binding MemoryCommand}"
+                                            CommandParameter="{Binding DedicatedPreset.SlotIndex}"
+                                            Style="{StaticResource LargeButton}" />
+                                    <!-- Last-recalled indicator dot, as in the main window -->
+                                    <Ellipse Width="8" Height="8"
+                                             HorizontalAlignment="Right" VerticalAlignment="Top"
+                                             Margin="0,4,4,0"
+                                             IsHitTestVisible="False"
+                                             Panel.ZIndex="1">
+                                        <Ellipse.Visibility>
+                                            <MultiBinding Converter="{StaticResource IntEqualsToVisibleConverter}">
+                                                <Binding Path="DedicatedPreset.SlotIndex" />
+                                                <Binding Path="LastRecalledPresetSlot" />
+                                            </MultiBinding>
+                                        </Ellipse.Visibility>
+                                        <Ellipse.Style>
+                                            <Style TargetType="Ellipse">
+                                                <Setter Property="Fill" Value="{DynamicResource StatusOkBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding PresetIndicatorState}"
+                                                                 Value="{x:Static viewmodels:PresetIndicatorState.Moved}">
+                                                        <Setter Property="Fill" Value="{DynamicResource StatusWarningBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Ellipse.Style>
+                                    </Ellipse>
+                                </Grid>
 
-                        <!-- Row 0 -->
-                        <Button Grid.Row="0" Grid.Column="0"
-                                CommandParameter="{x:Static types:PanTiltDirection.PanLeftTiltUp}"
-                                Style="{StaticResource CompactMoveButton}">
-                            <Path Data="{StaticResource Angle}" Style="{StaticResource Icon12Path}">
-                                <Path.LayoutTransform>
-                                    <RotateTransform Angle="45" />
-                                </Path.LayoutTransform>
-                            </Path>
-                        </Button>
-                        <Button Grid.Row="0" Grid.Column="1"
-                                CommandParameter="{x:Static types:PanTiltDirection.TiltUp}"
-                                Style="{StaticResource CompactMoveButton}">
-                            <Path Data="{StaticResource Angle}" Style="{StaticResource Icon12Path}">
-                                <Path.LayoutTransform>
-                                    <RotateTransform Angle="90" />
-                                </Path.LayoutTransform>
-                            </Path>
-                        </Button>
-                        <Button Grid.Row="0" Grid.Column="2"
-                                CommandParameter="{x:Static types:PanTiltDirection.PanRightTiltUp}"
-                                Style="{StaticResource CompactMoveButton}">
-                            <Path Data="{StaticResource Angle}" Style="{StaticResource Icon12Path}">
-                                <Path.LayoutTransform>
-                                    <RotateTransform Angle="135" />
-                                </Path.LayoutTransform>
-                            </Path>
-                        </Button>
+                                <!-- Preset 0 full-width at bottom (numpad layout) -->
+                                <Grid DockPanel.Dock="Bottom"
+                                      Height="40"
+                                      Margin="2"
+                                      Visibility="{Binding UseNumpadLayout,
+                                                           Converter={StaticResource FalseToCollapsedConverter}}">
+                                    <Button Content="{Binding DedicatedPreset.Name}"
+                                            Command="{Binding MemoryCommand}"
+                                            CommandParameter="{Binding DedicatedPreset.SlotIndex}"
+                                            Style="{StaticResource LargeButton}" />
+                                    <!-- Last-recalled indicator dot, as in the main window -->
+                                    <Ellipse Width="8" Height="8"
+                                             HorizontalAlignment="Right" VerticalAlignment="Top"
+                                             Margin="0,4,4,0"
+                                             IsHitTestVisible="False"
+                                             Panel.ZIndex="1">
+                                        <Ellipse.Visibility>
+                                            <MultiBinding Converter="{StaticResource IntEqualsToVisibleConverter}">
+                                                <Binding Path="DedicatedPreset.SlotIndex" />
+                                                <Binding Path="LastRecalledPresetSlot" />
+                                            </MultiBinding>
+                                        </Ellipse.Visibility>
+                                        <Ellipse.Style>
+                                            <Style TargetType="Ellipse">
+                                                <Setter Property="Fill" Value="{DynamicResource StatusOkBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding PresetIndicatorState}"
+                                                                 Value="{x:Static viewmodels:PresetIndicatorState.Moved}">
+                                                        <Setter Property="Fill" Value="{DynamicResource StatusWarningBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Ellipse.Style>
+                                    </Ellipse>
+                                </Grid>
 
-                        <!-- Row 1 -->
-                        <Button Grid.Row="1" Grid.Column="0"
-                                CommandParameter="{x:Static types:PanTiltDirection.PanLeft}"
-                                Style="{StaticResource CompactMoveButton}">
-                            <Path Data="{StaticResource Angle}" Style="{StaticResource Icon12Path}">
-                                <Path.LayoutTransform>
-                                    <RotateTransform Angle="0" />
-                                </Path.LayoutTransform>
-                            </Path>
-                        </Button>
-                        <Button Grid.Row="1" Grid.Column="1"
-                                Cursor="SizeAll"
-                                ToolTip="{Binding [Control_MousePan], Source={x:Static localization:TranslationSource.Instance}}"
-                                Style="{StaticResource CompactMousePadButton}">
-                            <behaviors:Interaction.Triggers>
-                                <behaviors:EventTrigger EventName="PreviewMouseLeftButtonDown">
-                                    <behaviors:InvokeCommandAction Command="{Binding MouseMovePanTiltCommand}"
-                                                                   PassEventArgsToCommand="True" />
-                                </behaviors:EventTrigger>
-                                <behaviors:EventTrigger EventName="PreviewMouseMove">
-                                    <behaviors:InvokeCommandAction Command="{Binding MouseMovePanTiltCommand}"
-                                                                   PassEventArgsToCommand="True" />
-                                </behaviors:EventTrigger>
-                                <behaviors:EventTrigger EventName="PreviewMouseLeftButtonUp">
-                                    <behaviors:InvokeCommandAction Command="{Binding MousePanEndCommand}"
-                                                                   PassEventArgsToCommand="True" />
-                                </behaviors:EventTrigger>
-                                <behaviors:EventTrigger EventName="LostMouseCapture">
-                                    <behaviors:InvokeCommandAction Command="{Binding StopPanTiltCommand}" />
-                                </behaviors:EventTrigger>
-                            </behaviors:Interaction.Triggers>
-                            <Path Data="{StaticResource MoveArrows}"
-                                  Style="{StaticResource Icon12Path}" />
-                        </Button>
-                        <Button Grid.Row="1" Grid.Column="2"
-                                CommandParameter="{x:Static types:PanTiltDirection.PanRight}"
-                                Style="{StaticResource CompactMoveButton}">
-                            <Path Data="{StaticResource Angle}" Style="{StaticResource Icon12Path}">
-                                <Path.LayoutTransform>
-                                    <RotateTransform Angle="180" />
-                                </Path.LayoutTransform>
-                            </Path>
-                        </Button>
+                                <!-- Presets 1-9 in a 3x3 grid -->
+                                <ItemsControl ItemsSource="{Binding GridPresets}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Columns="3" Rows="3" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="2">
+                                                <Button Content="{Binding Name}"
+                                                        CommandParameter="{Binding SlotIndex}"
+                                                        Command="{Binding DataContext.MemoryCommand,
+                                                                          RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        Style="{StaticResource LargeButton}" />
+                                                <!-- Last-recalled indicator dot, as in the main window's preset grid -->
+                                                <Ellipse Width="8" Height="8"
+                                                         HorizontalAlignment="Right" VerticalAlignment="Top"
+                                                         Margin="0,4,4,0"
+                                                         IsHitTestVisible="False"
+                                                         Panel.ZIndex="1">
+                                                    <Ellipse.Visibility>
+                                                        <MultiBinding Converter="{StaticResource IntEqualsToVisibleConverter}">
+                                                            <Binding Path="SlotIndex" />
+                                                            <Binding Path="DataContext.LastRecalledPresetSlot"
+                                                                     RelativeSource="{RelativeSource AncestorType=ItemsControl}" />
+                                                        </MultiBinding>
+                                                    </Ellipse.Visibility>
+                                                    <Ellipse.Style>
+                                                        <Style TargetType="Ellipse">
+                                                            <Setter Property="Fill" Value="{DynamicResource StatusOkBrush}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding DataContext.PresetIndicatorState,
+                                                                                               RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                             Value="{x:Static viewmodels:PresetIndicatorState.Moved}">
+                                                                    <Setter Property="Fill" Value="{DynamicResource StatusWarningBrush}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Ellipse.Style>
+                                                </Ellipse>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </DockPanel>
+                        </Border>
+                    </TabItem>
 
-                        <!-- Row 2 -->
-                        <Button Grid.Row="2" Grid.Column="0"
-                                CommandParameter="{x:Static types:PanTiltDirection.PanLeftTiltDown}"
-                                Style="{StaticResource CompactMoveButton}">
-                            <Path Data="{StaticResource Angle}" Style="{StaticResource Icon12Path}">
-                                <Path.LayoutTransform>
-                                    <RotateTransform Angle="315" />
-                                </Path.LayoutTransform>
-                            </Path>
-                        </Button>
-                        <Button Grid.Row="2" Grid.Column="1"
-                                CommandParameter="{x:Static types:PanTiltDirection.TiltDown}"
-                                Style="{StaticResource CompactMoveButton}">
-                            <Path Data="{StaticResource Angle}" Style="{StaticResource Icon12Path}">
-                                <Path.LayoutTransform>
-                                    <RotateTransform Angle="270" />
-                                </Path.LayoutTransform>
-                            </Path>
-                        </Button>
-                        <Button Grid.Row="2" Grid.Column="2"
-                                CommandParameter="{x:Static types:PanTiltDirection.PanRightTiltDown}"
-                                Style="{StaticResource CompactMoveButton}">
-                            <Path Data="{StaticResource Angle}" Style="{StaticResource Icon12Path}">
-                                <Path.LayoutTransform>
-                                    <RotateTransform Angle="225" />
-                                </Path.LayoutTransform>
-                            </Path>
-                        </Button>
+                    <!-- Movement tab -->
+                    <TabItem DataContext="{Binding Movement}">
+                        <TabItem.Header>
+                            <Border Background="Transparent"
+                                    ToolTip="{Binding [Compact_Tab_Movement], Source={x:Static localization:TranslationSource.Instance}}">
+                                <Path Data="{StaticResource MoveArrows}"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"
+                                      Style="{StaticResource Icon16Path}" />
+                            </Border>
+                        </TabItem.Header>
 
-                        <!-- Speed control -->
-                        <Grid Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3"
-                              Margin="2,2,2,2">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="24" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="24" />
-                            </Grid.ColumnDefinitions>
-                            <Button Grid.Column="0"
-                                    Width="20"
-                                    Command="{Binding MoveSpeedDecreaseCommand}"
-                                    Style="{StaticResource BorderlessButton}">
-                                <Path Data="{StaticResource TachometerSlow}"
-                                      Style="{StaticResource Icon12Path}" />
-                            </Button>
-                            <Slider Grid.Column="1"
-                                    Minimum="1"
-                                    Maximum="{Binding MaximalPanTiltSpeed}"
-                                    Orientation="Horizontal"
-                                    VerticalAlignment="Center"
-                                    Value="{Binding PanTiltSpeed}" />
-                            <Button Grid.Column="2"
-                                    Width="20"
-                                    Command="{Binding MoveSpeedIncreaseCommand}"
-                                    Style="{StaticResource BorderlessButton}">
-                                <Path Data="{StaticResource TachometerFast}"
-                                      Style="{StaticResource Icon12Path}" />
-                            </Button>
-                        </Grid>
-                    </Grid>
-                </TabItem>
+                        <Border Style="{StaticResource BaseBorder}">
+                            <Grid Margin="2">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
 
-                <!-- Zoom tab -->
-                <TabItem Header="{Binding [Compact_Tab_Zoom], Source={x:Static localization:TranslationSource.Instance}}"
-                         DataContext="{Binding Zoom}">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="*" />
-                            <RowDefinition Height="28" />
-                        </Grid.RowDefinitions>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
+                                <!-- Row 0 -->
+                                <Button Grid.Row="0" Grid.Column="0" Margin="2"
+                                        CommandParameter="{x:Static types:PanTiltDirection.PanLeftTiltUp}"
+                                        Style="{StaticResource MoveButton}">
+                                    <Path Data="{StaticResource Angle}" Style="{StaticResource Icon16Path}">
+                                        <Path.LayoutTransform>
+                                            <RotateTransform Angle="45" />
+                                        </Path.LayoutTransform>
+                                    </Path>
+                                </Button>
+                                <Button Grid.Row="0" Grid.Column="1" Margin="2"
+                                        CommandParameter="{x:Static types:PanTiltDirection.TiltUp}"
+                                        Style="{StaticResource MoveButton}">
+                                    <Path Data="{StaticResource Angle}" Style="{StaticResource Icon16Path}">
+                                        <Path.LayoutTransform>
+                                            <RotateTransform Angle="90" />
+                                        </Path.LayoutTransform>
+                                    </Path>
+                                </Button>
+                                <Button Grid.Row="0" Grid.Column="2" Margin="2"
+                                        CommandParameter="{x:Static types:PanTiltDirection.PanRightTiltUp}"
+                                        Style="{StaticResource MoveButton}">
+                                    <Path Data="{StaticResource Angle}" Style="{StaticResource Icon16Path}">
+                                        <Path.LayoutTransform>
+                                            <RotateTransform Angle="135" />
+                                        </Path.LayoutTransform>
+                                    </Path>
+                                </Button>
 
-                        <Button Grid.Row="0" Grid.Column="0"
-                                CommandParameter="{x:Static types:ZoomDirection.Out}"
-                                Style="{StaticResource CompactZoomButton}">
-                            <Path Data="{StaticResource ZoomOut}"
-                                  Style="{StaticResource Icon12Path}" />
-                        </Button>
-                        <Button Grid.Row="0" Grid.Column="1"
-                                CommandParameter="{x:Static types:ZoomDirection.In}"
-                                Style="{StaticResource CompactZoomButton}">
-                            <Path Data="{StaticResource ZoomIn}"
-                                  Style="{StaticResource Icon12Path}" />
-                        </Button>
+                                <!-- Row 1 -->
+                                <Button Grid.Row="1" Grid.Column="0" Margin="2"
+                                        CommandParameter="{x:Static types:PanTiltDirection.PanLeft}"
+                                        Style="{StaticResource MoveButton}">
+                                    <Path Data="{StaticResource Angle}" Style="{StaticResource Icon16Path}" />
+                                </Button>
+                                <Button Grid.Row="1" Grid.Column="1" Margin="2"
+                                        Cursor="SizeAll"
+                                        ToolTip="{Binding [Control_MousePan], Source={x:Static localization:TranslationSource.Instance}}"
+                                        Style="{StaticResource MousePadButton}">
+                                    <behaviors:Interaction.Triggers>
+                                        <behaviors:EventTrigger EventName="PreviewMouseLeftButtonDown">
+                                            <behaviors:InvokeCommandAction Command="{Binding MouseMovePanTiltCommand}" PassEventArgsToCommand="True" />
+                                        </behaviors:EventTrigger>
+                                        <behaviors:EventTrigger EventName="PreviewMouseMove">
+                                            <behaviors:InvokeCommandAction Command="{Binding MouseMovePanTiltCommand}" PassEventArgsToCommand="True" />
+                                        </behaviors:EventTrigger>
+                                        <behaviors:EventTrigger EventName="PreviewMouseLeftButtonUp">
+                                            <behaviors:InvokeCommandAction Command="{Binding MousePanEndCommand}" PassEventArgsToCommand="True" />
+                                        </behaviors:EventTrigger>
+                                        <behaviors:EventTrigger EventName="LostMouseCapture">
+                                            <behaviors:InvokeCommandAction Command="{Binding StopPanTiltCommand}" />
+                                        </behaviors:EventTrigger>
+                                    </behaviors:Interaction.Triggers>
+                                    <Path Data="{StaticResource MoveArrows}" Style="{StaticResource Icon16Path}" />
+                                </Button>
+                                <Button Grid.Row="1" Grid.Column="2" Margin="2"
+                                        CommandParameter="{x:Static types:PanTiltDirection.PanRight}"
+                                        Style="{StaticResource MoveButton}">
+                                    <Path Data="{StaticResource Angle}" Style="{StaticResource Icon16Path}">
+                                        <Path.LayoutTransform>
+                                            <RotateTransform Angle="180" />
+                                        </Path.LayoutTransform>
+                                    </Path>
+                                </Button>
 
-                        <!-- Speed control -->
-                        <Grid Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
-                              Margin="2,2,2,2">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="24" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="24" />
-                            </Grid.ColumnDefinitions>
-                            <Button Grid.Column="0"
-                                    Width="20"
-                                    Command="{Binding ZoomSpeedDecreaseCommand}"
-                                    Style="{StaticResource BorderlessButton}">
-                                <Path Data="{StaticResource TachometerSlow}"
-                                      Style="{StaticResource Icon12Path}" />
-                            </Button>
-                            <Slider Grid.Column="1"
-                                    Minimum="1"
-                                    Maximum="{Binding MaximalZoomSpeed}"
-                                    Orientation="Horizontal"
-                                    VerticalAlignment="Center"
-                                    Value="{Binding ZoomSpeed}" />
-                            <Button Grid.Column="2"
-                                    Width="20"
-                                    Command="{Binding ZoomSpeedIncreaseCommand}"
-                                    Style="{StaticResource BorderlessButton}">
-                                <Path Data="{StaticResource TachometerFast}"
-                                      Style="{StaticResource Icon12Path}" />
-                            </Button>
-                        </Grid>
-                    </Grid>
-                </TabItem>
+                                <!-- Row 2 -->
+                                <Button Grid.Row="2" Grid.Column="0" Margin="2"
+                                        CommandParameter="{x:Static types:PanTiltDirection.PanLeftTiltDown}"
+                                        Style="{StaticResource MoveButton}">
+                                    <Path Data="{StaticResource Angle}" Style="{StaticResource Icon16Path}">
+                                        <Path.LayoutTransform>
+                                            <RotateTransform Angle="315" />
+                                        </Path.LayoutTransform>
+                                    </Path>
+                                </Button>
+                                <Button Grid.Row="2" Grid.Column="1" Margin="2"
+                                        CommandParameter="{x:Static types:PanTiltDirection.TiltDown}"
+                                        Style="{StaticResource MoveButton}">
+                                    <Path Data="{StaticResource Angle}" Style="{StaticResource Icon16Path}">
+                                        <Path.LayoutTransform>
+                                            <RotateTransform Angle="270" />
+                                        </Path.LayoutTransform>
+                                    </Path>
+                                </Button>
+                                <Button Grid.Row="2" Grid.Column="2" Margin="2"
+                                        CommandParameter="{x:Static types:PanTiltDirection.PanRightTiltDown}"
+                                        Style="{StaticResource MoveButton}">
+                                    <Path Data="{StaticResource Angle}" Style="{StaticResource Icon16Path}">
+                                        <Path.LayoutTransform>
+                                            <RotateTransform Angle="225" />
+                                        </Path.LayoutTransform>
+                                    </Path>
+                                </Button>
 
-            </TabControl>
+                                <!-- Speed control -->
+                                <Grid Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3"
+                                      Height="24"
+                                      Margin="2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="32" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Button Grid.Column="0"
+                                            Margin="0,0,8,0"
+                                            Width="24"
+                                            Command="{Binding MoveSpeedDecreaseCommand}"
+                                            ToolTip="{Binding [Control_DecreaseSpeed], Source={x:Static localization:TranslationSource.Instance}}"
+                                            Style="{StaticResource SpeedButton}">
+                                        <Path Data="{StaticResource TachometerSlow}" Style="{StaticResource Icon16Path}" />
+                                    </Button>
+
+                                    <Slider Grid.Column="1"
+                                            Minimum="1"
+                                            Maximum="{Binding MaximalPanTiltSpeed}"
+                                            Orientation="Horizontal"
+                                            VerticalAlignment="Center"
+                                            Value="{Binding PanTiltSpeed}"
+                                            Style="{StaticResource SpeedSlider}" />
+
+                                    <Button Grid.Column="2"
+                                            Margin="8,0,0,0"
+                                            Width="24"
+                                            Command="{Binding MoveSpeedIncreaseCommand}"
+                                            ToolTip="{Binding [Control_IncreaseSpeed], Source={x:Static localization:TranslationSource.Instance}}"
+                                            Style="{StaticResource SpeedButton}">
+                                        <Path Data="{StaticResource TachometerFast}" Style="{StaticResource Icon16Path}" />
+                                    </Button>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </TabItem>
+
+                    <!-- Zoom tab -->
+                    <TabItem DataContext="{Binding Zoom}">
+                        <TabItem.Header>
+                            <Border Background="Transparent"
+                                    ToolTip="{Binding [Compact_Tab_Zoom], Source={x:Static localization:TranslationSource.Instance}}">
+                                <Path Data="{StaticResource Zoom}"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"
+                                      Style="{StaticResource Icon16Path}" />
+                            </Border>
+                        </TabItem.Header>
+
+                        <Border Style="{StaticResource BaseBorder}">
+                            <Grid Margin="2">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Button Grid.Row="0" Grid.Column="0" Margin="2"
+                                        CommandParameter="{x:Static types:ZoomDirection.Out}"
+                                        Style="{StaticResource ZoomButton}">
+                                    <Path Data="{StaticResource ZoomOut}" Style="{StaticResource Icon16Path}" />
+                                </Button>
+                                <Button Grid.Row="0" Grid.Column="1" Margin="2"
+                                        CommandParameter="{x:Static types:ZoomDirection.In}"
+                                        Style="{StaticResource ZoomButton}">
+                                    <Path Data="{StaticResource ZoomIn}" Style="{StaticResource Icon16Path}" />
+                                </Button>
+
+                                <!-- Speed control -->
+                                <Grid Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                                      Height="24"
+                                      Margin="2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="32" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Button Grid.Column="0"
+                                            Margin="0,0,8,0"
+                                            Width="24"
+                                            Command="{Binding ZoomSpeedDecreaseCommand}"
+                                            ToolTip="{Binding [Zoom_DecreaseSpeed], Source={x:Static localization:TranslationSource.Instance}}"
+                                            Style="{StaticResource SpeedButton}">
+                                        <Path Data="{StaticResource TachometerSlow}" Style="{StaticResource Icon16Path}" />
+                                    </Button>
+
+                                    <Slider Grid.Column="1"
+                                            Minimum="1"
+                                            Maximum="{Binding MaximalZoomSpeed}"
+                                            IsSnapToTickEnabled="True"
+                                            Orientation="Horizontal"
+                                            VerticalAlignment="Center"
+                                            Value="{Binding ZoomSpeed}"
+                                            Style="{StaticResource SpeedSlider}" />
+
+                                    <Button Grid.Column="2"
+                                            Margin="8,0,0,0"
+                                            Width="24"
+                                            Command="{Binding ZoomSpeedIncreaseCommand}"
+                                            ToolTip="{Binding [Zoom_IncreaseSpeed], Source={x:Static localization:TranslationSource.Instance}}"
+                                            Style="{StaticResource SpeedButton}">
+                                        <Path Data="{StaticResource TachometerFast}" Style="{StaticResource Icon16Path}" />
+                                    </Button>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </TabItem>
+
+                </TabControl>
+            </Border>
         </DockPanel>
     </Border>
 </Window>

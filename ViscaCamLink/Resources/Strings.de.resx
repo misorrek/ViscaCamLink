@@ -413,6 +413,9 @@ Die frühere systemweite Installation wird nicht mehr benötigt. Du kannst sie j
   <data name="CameraProfile_Next" xml:space="preserve">
     <value>Nächstes Kamera-Profil</value>
   </data>
+  <data name="Compact_Tooltip_Save" xml:space="preserve">
+    <value>Speichern: Drücken und danach eine Voreinstellung wählen, um die aktuelle Position darin zu speichern. Erneut drücken, um abzubrechen.</value>
+  </data>
   <data name="Compact_Minimize" xml:space="preserve">
     <value>Minimieren</value>
   </data>

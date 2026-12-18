@@ -413,6 +413,9 @@ The previous system-wide installation is no longer needed. You can remove it now
   <data name="CameraProfile_Next" xml:space="preserve">
     <value>Next camera profile</value>
   </data>
+  <data name="Compact_Tooltip_Save" xml:space="preserve">
+    <value>Save: press it, then a preset, to store the current position in that preset. Press it again to cancel.</value>
+  </data>
   <data name="Compact_Minimize" xml:space="preserve">
     <value>Minimize</value>
   </data>
