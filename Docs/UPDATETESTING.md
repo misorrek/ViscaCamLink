@@ -13,7 +13,7 @@ Test installs, updates, cancel and retry behavior without publishing anything. T
 
 1. Install the matching CLI: `dotnet tool update -g vpk --version 1.2.161`. The app uses the 1.2.161 library, and vpk 1.2.0 prints a version warning.
 2. Make sure Python 3 is available for `Tools\TestFeed\serve-feed.py`.
-3. Find the host's LAN IPv4 address with `ipconfig`. Use it in place of `<host-ip>` below. The sandbox cannot reach the host through `localhost`.
+3. Choose the host address for `<host-ip>` below. The sandbox cannot reach the host through `localhost`. Use the address of `vEthernet (Default Switch)` (`172.30.128.1` on the test machine; check with `ipconfig`). It does not change when you switch Wi-Fi networks. A Wi-Fi address does change, and it is compiled into the test builds, so every network change would otherwise need a rebuild.
 4. Open the port for the test, from an elevated PowerShell: `.\Tools\TestFeed\feed-firewall.ps1 -Action Add -Port 8080`. The rule applies to the Public profile, LocalSubnet only. Remove it when you finish (`-Action Remove`).
 
 ## Build a test pair
@@ -53,7 +53,7 @@ Generate the sandbox configuration. It uses the paths of this repository, so not
 This writes `releases\ViscaCamLink-test.wsb`, with the feed folder and `releases\setup-1.0.0` mapped read-only. Double-click that file to start the sandbox.
 
 - `VGpu` is disabled in the generated file. With it enabled, the sandbox crashed (0x80370106) when the update dialog started its changelog WebView2.
-- Use a fresh sandbox for each test run. The app's logs are under `C:\Users\WDAGUtilityAccount\AppData\Local\ViscaCamLink.App\logs` inside the sandbox.
+- Use a fresh sandbox for each test run. The app's logs are under `C:\Users\WDAGUtilityAccount\AppData\Local\ViscaCamLink.App\logs` inside the sandbox. Copy them to `C:\Logs` before closing the sandbox; that folder is `releases\sandbox-logs` on the host.
 
 ## Test matrix (1.0.0 to 1.0.1)
 
