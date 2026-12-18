@@ -205,10 +205,10 @@
     <value>Voreinstellungs-Gruppen verwenden</value>
   </data>
   <data name="Options_Hotkeys" xml:space="preserve">
-    <value>Hotkeys</value>
+    <value>Tastenkürzel</value>
   </data>
   <data name="Options_GlobalHotKeys" xml:space="preserve">
-    <value>Globale Hotkeys verwenden (auch aktiv wenn die App nicht im Fokus ist)</value>
+    <value>Globale Tastenkürzel verwenden (auch aktiv wenn die App nicht im Fokus ist)</value>
   </data>
   <data name="HotKey_Clear" xml:space="preserve">
     <value>Tastenkürzel entfernen</value>
