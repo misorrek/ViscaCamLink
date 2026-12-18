@@ -360,7 +360,8 @@
                               Width="10" Height="10" />
                     </Button>
                 </StackPanel>
-                <ItemsControl ItemsSource="{Binding PresetGroups}">
+                <ItemsControl ItemsSource="{Binding PresetGroups}"
+                              Margin="0,0,0,-2">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <WrapPanel Orientation="Horizontal" />
@@ -368,7 +369,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Grid Margin="0,0,2,0">
+                            <Grid Margin="0,0,2,2">
                                 <Button Command="{Binding DataContext.GroupSwitchCommand, 
                                                            RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                         CommandParameter="{Binding Id}"
