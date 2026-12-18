@@ -381,6 +381,28 @@
                 Value="{StaticResource HeaderFontSize}" />
     </Style>
 
+    <!-- Preset names (main and compact window): one line, cut with an ellipsis when the button is too narrow.
+         The full name is shown as tooltip only while it is cut. -->
+    <converters:TextTrimmedConverter x:Key="TextTrimmedConverter" />
+
+    <DataTemplate x:Key="PresetNameTemplate">
+        <TextBlock Text="{Binding}"
+                   Margin="2,0"
+                   TextWrapping="NoWrap"
+                   TextTrimming="CharacterEllipsis"
+                   ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}">
+            <ToolTipService.IsEnabled>
+                <MultiBinding Converter="{StaticResource TextTrimmedConverter}">
+                    <Binding Path="Text"
+                             RelativeSource="{RelativeSource Self}" />
+                    <Binding Path="ActualWidth"
+                             RelativeSource="{RelativeSource Self}" />
+                    <Binding RelativeSource="{RelativeSource Self}" />
+                </MultiBinding>
+            </ToolTipService.IsEnabled>
+        </TextBlock>
+    </DataTemplate>
+
     <!--#endregion-->
 
     <!--#region Path Styles-->

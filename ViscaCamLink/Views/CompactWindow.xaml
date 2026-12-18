@@ -265,6 +265,7 @@
                                       Visibility="{Binding UseNumpadLayout,
                                                            Converter={StaticResource TrueToCollapsedConverter}}">
                                     <Button Content="{Binding DedicatedPreset.Name}"
+                                            ContentTemplate="{StaticResource PresetNameTemplate}"
                                             Command="{Binding MemoryCommand}"
                                             CommandParameter="{Binding DedicatedPreset.SlotIndex}"
                                             Style="{StaticResource LargeButton}" />
@@ -301,6 +302,7 @@
                                       Visibility="{Binding UseNumpadLayout,
                                                            Converter={StaticResource FalseToCollapsedConverter}}">
                                     <Button Content="{Binding DedicatedPreset.Name}"
+                                            ContentTemplate="{StaticResource PresetNameTemplate}"
                                             Command="{Binding MemoryCommand}"
                                             CommandParameter="{Binding DedicatedPreset.SlotIndex}"
                                             Style="{StaticResource LargeButton}" />
@@ -341,6 +343,7 @@
                                         <DataTemplate>
                                             <Grid Margin="2">
                                                 <Button Content="{Binding Name}"
+                                                        ContentTemplate="{StaticResource PresetNameTemplate}"
                                                         CommandParameter="{Binding SlotIndex}"
                                                         Command="{Binding DataContext.MemoryCommand,
                                                                           RelativeSource={RelativeSource AncestorType=ItemsControl}}"

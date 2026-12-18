@@ -128,6 +128,7 @@
                   Visibility="{Binding UseNumpadLayout,
                                        Converter={StaticResource TrueToCollapsedConverter}}">
                 <Button Content="{Binding DedicatedPreset.Name}"
+                        ContentTemplate="{StaticResource PresetNameTemplate}"
                         CommandParameter="{Binding DedicatedPreset.SlotIndex}"
                         Click="PresetButton_Click"
                         PreviewMouseLeftButtonDown="PresetButton_PreviewMouseLeftButtonDown"
@@ -192,6 +193,7 @@
                     <DataTemplate>
                         <Grid Height="40" Margin="2,4,2,0">
                             <Button Content="{Binding Name}"
+                                    ContentTemplate="{StaticResource PresetNameTemplate}"
                                     CommandParameter="{Binding SlotIndex}"
                                     Click="PresetButton_Click"
                                     PreviewMouseLeftButtonDown="PresetButton_PreviewMouseLeftButtonDown"
@@ -258,6 +260,7 @@
                   Visibility="{Binding UseNumpadLayout,
                                        Converter={StaticResource FalseToCollapsedConverter}}">
                 <Button Content="{Binding DedicatedPreset.Name}"
+                        ContentTemplate="{StaticResource PresetNameTemplate}"
                         CommandParameter="{Binding DedicatedPreset.SlotIndex}"
                         Click="PresetButton_Click"
                         PreviewMouseLeftButtonDown="PresetButton_PreviewMouseLeftButtonDown"
