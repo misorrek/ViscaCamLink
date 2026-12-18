@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Threading;
 
 using ViscaCamLink.Infrastructure.Abstractions;
 using ViscaCamLink.Services;
@@ -20,6 +21,10 @@ public partial class ViscaCamLinkView : Window
     private const int WS_MAXIMIZEBOX = 0x10000;
 
     private readonly ISettingsService _settingsService;
+
+    private readonly DispatcherTimer _refitTimer = new() { Interval = TimeSpan.FromMilliseconds(100) };
+
+    private bool _isRefitting;
 
     private WindowState _restoredWindowState = WindowState.Normal;
 
@@ -40,6 +45,8 @@ public partial class ViscaCamLinkView : Window
         SourceInitialized += OnSourceInitialized;
         ContentRendered += OnContentRendered;
         Closing += OnClosing;
+        SizeChanged += Window_SizeChanged;
+        _refitTimer.Tick += OnRefitTimerTick;
     }
 
     public void ShowUpdateButton()
@@ -87,6 +94,50 @@ public partial class ViscaCamLinkView : Window
         _settingsService.Save();
     }
 
+    // WPF only refits SizeToContent when the content's desired size changes, so a
+    // user drag of the bottom edge stays where it was dropped. After the size settles,
+    // force a refit. Skip while the mouse button is still held so the window does not
+    // snap away from the edge while the user is holding it.
+    private void Window_SizeChanged(object sender, SizeChangedEventArgs eventArgs)
+    {
+        // Our own refit changes the height, which raises SizeChanged again. Ignore those
+        // so the refit does not restart itself every 100 ms.
+        if (_isRefitting)
+        {
+            return;
+        }
+
+        _refitTimer.Stop();
+        _refitTimer.Start();
+    }
+
+    private void OnRefitTimerTick(object? sender, EventArgs eventArgs)
+    {
+        _refitTimer.Stop();
+
+        if (IsLeftMouseButtonDown())
+        {
+            _refitTimer.Start();
+            return;
+        }
+
+        RefitHeight();
+    }
+
+    private void RefitHeight()
+    {
+        _isRefitting = true;
+        try
+        {
+            SizeToContent = SizeToContent.Manual;
+            SizeToContent = SizeToContent.Height;
+        }
+        finally
+        {
+            _isRefitting = false;
+        }
+    }
+
     private void Window_Deactivated(object sender, EventArgs eventArgs)
     {
         if (DataContext is ViscaCamLinkViewModel viewModel)
@@ -104,6 +155,11 @@ public partial class ViscaCamLinkView : Window
             viewModel.Movement.MousePanEndCommand.Execute(null);
         }
     }
+
+    [LibraryImport("user32.dll")]
+    private static partial short GetAsyncKeyState(int vKey);
+
+    private static bool IsLeftMouseButtonDown() => (GetAsyncKeyState(0x01) & 0x8000) != 0;
 
     [LibraryImport("user32.dll", EntryPoint = "GetWindowLongA")]
     private static partial int GetWindowLong(IntPtr hWnd, int nIndex);
