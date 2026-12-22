@@ -176,6 +176,7 @@
                     <TextBox Text="{Binding RenamingText, UpdateSourceTrigger=PropertyChanged}"
                              VerticalContentAlignment="Center" HorizontalAlignment="Stretch"
                              Margin="4,0" BorderThickness="0" TextAlignment="Center" FontSize="{StaticResource HeaderFontSize}" Background="Transparent"
+                             CaretBrush="{DynamicResource AccentBrush}"
                              Foreground="{DynamicResource AccentBrush}" MaxLength="20"
                              IsVisibleChanged="RenameTextBox_IsVisibleChanged" />
                 </Border>
@@ -247,7 +248,8 @@
                                                         UpdateSourceTrigger=PropertyChanged}"
                                          VerticalContentAlignment="Center" HorizontalAlignment="Stretch"
                                          Margin="4,0" BorderThickness="0" TextAlignment="Center" FontSize="{StaticResource HeaderFontSize}" Background="Transparent"
-                                         Foreground="{DynamicResource AccentBrush}" MaxLength="20"
+                                         CaretBrush="{DynamicResource AccentBrush}"
+                             Foreground="{DynamicResource AccentBrush}" MaxLength="20"
                                          IsVisibleChanged="RenameTextBox_IsVisibleChanged" />
                             </Border>
                         </Grid>
@@ -308,6 +310,7 @@
                     <TextBox Text="{Binding RenamingText, UpdateSourceTrigger=PropertyChanged}"
                              VerticalContentAlignment="Center" HorizontalAlignment="Stretch"
                              Margin="4,0" BorderThickness="0" TextAlignment="Center" FontSize="{StaticResource HeaderFontSize}" Background="Transparent"
+                             CaretBrush="{DynamicResource AccentBrush}"
                              Foreground="{DynamicResource AccentBrush}" MaxLength="20"
                              IsVisibleChanged="RenameTextBox_IsVisibleChanged" />
                 </Border>
@@ -413,6 +416,7 @@
                                                             UpdateSourceTrigger=PropertyChanged}"
                                              VerticalContentAlignment="Center"
                                              Margin="4,0" BorderThickness="0" Background="Transparent"
+                                             CaretBrush="{DynamicResource AccentBrush}"
                                              Foreground="{DynamicResource AccentBrush}"
                                              FontSize="11" MaxLength="20" MinWidth="40"
                                              IsVisibleChanged="RenameTextBox_IsVisibleChanged" />

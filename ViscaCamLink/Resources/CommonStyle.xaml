@@ -190,6 +190,14 @@
         </Setter>
     </Style>
 
+    <!-- Applies to every TextBox, including ones not using BaseTextBox. Without an explicit
+         CaretBrush the caret falls back to a fixed black, which is invisible on the dark theme. -->
+    <Style TargetType="{x:Type TextBox}"
+           BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="CaretBrush"
+                Value="{DynamicResource TextBrush}" />
+    </Style>
+
     <Style x:Key="BaseButton"
            TargetType="{x:Type Button}"
            BasedOn="{StaticResource {x:Type Button}}">
