@@ -23,7 +23,7 @@ public sealed partial class HotKeyManager : IHotKeyManager
     private readonly ILogger<HotKeyManager> _logger;
     private readonly List<LocalKeyTargetState> _localKeyTargets = [];
 
-    private readonly Dictionary<int, Action> _globalRegistrations = [];
+    private readonly Dictionary<int, GlobalRegistration> _globalRegistrations = [];
     private readonly Dictionary<int, (uint VirtualKeyCode, Action ReleaseAction)> _globalHoldRegistrations = [];
     private readonly HoldKeyState<uint> _activeGlobalHoldKeys = new();
 
@@ -48,10 +48,13 @@ public sealed partial class HotKeyManager : IHotKeyManager
         _mainWindowHandle = windowInteropHelper.Handle;
         _hwndSource = HwndSource.FromHwnd(_mainWindowHandle);
         _hwndSource.AddHook(HwndHook);
+
+        TextInputFocusTracker.IsTextInputFocusedChanged += OnTextInputFocusedChanged;
     }
 
     public void Dispose()
     {
+        TextInputFocusTracker.IsTextInputFocusedChanged -= OnTextInputFocusedChanged;
         _hwndSource.RemoveHook(HwndHook);
         UnregisterAll();
         GC.SuppressFinalize(this);
@@ -148,14 +151,48 @@ public sealed partial class HotKeyManager : IHotKeyManager
 
         _currentHotKeyId++;
 
-        var registered = RegisterHotKey(_mainWindowHandle, _currentHotKeyId, modifierCode, virtualKeyCode);
+        // While text input has focus the OS registrations are released, so this only records the hotkey.
+        // ResumeGlobalHotKeys registers it once focus leaves the text input.
+        var registered = TextInputFocusTracker.IsTextInputFocused
+            || RegisterHotKey(_mainWindowHandle, _currentHotKeyId, modifierCode, virtualKeyCode);
 
         if (registered)
         {
-            _globalRegistrations.Add(_currentHotKeyId, action);
+            _globalRegistrations.Add(_currentHotKeyId, new GlobalRegistration(modifierCode, virtualKeyCode, action));
         }
 
         return registered;
+    }
+
+    private void OnTextInputFocusedChanged(object? sender, EventArgs eventArgs)
+    {
+        if (TextInputFocusTracker.IsTextInputFocused)
+        {
+            SuspendGlobalHotKeys();
+        }
+        else
+        {
+            ResumeGlobalHotKeys();
+        }
+    }
+
+    private void SuspendGlobalHotKeys()
+    {
+        foreach (var id in _globalRegistrations.Keys)
+        {
+            UnregisterHotKey(_mainWindowHandle, id);
+        }
+    }
+
+    private void ResumeGlobalHotKeys()
+    {
+        foreach (var (id, registration) in _globalRegistrations)
+        {
+            if (!RegisterHotKey(_mainWindowHandle, id, registration.ModifierCode, registration.VirtualKeyCode))
+            {
+                LogGlobalHotKeyResumeFailed(_logger, id);
+            }
+        }
     }
 
     private bool RegisterGlobalHoldHotKey(ModifierKeys modifier, Key key, Action pressAction, Action releaseAction)
@@ -316,7 +353,8 @@ public sealed partial class HotKeyManager : IHotKeyManager
 
     private void OnLocalPreviewKeyDown(object sender, KeyEventArgs eventArgs)
     {
-        if (eventArgs.IsRepeat)
+        // Leave keys alone while text input has focus so the TextBox receives them.
+        if (eventArgs.IsRepeat || TextInputFocusTracker.IsTextInputFocused)
         {
             return;
         }
@@ -392,18 +430,19 @@ public sealed partial class HotKeyManager : IHotKeyManager
 
     private IntPtr HwndHook(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
-        if (message == WM_HOTKEY)
+        // A hotkey message queued before focus moved into a text input is dropped.
+        if (message == WM_HOTKEY && !TextInputFocusTracker.IsTextInputFocused)
         {
             var hotKeyId = wParam.ToInt32();
 
-            if (_globalRegistrations.TryGetValue(hotKeyId, out var action))
+            if (_globalRegistrations.TryGetValue(hotKeyId, out var registration))
             {
                 if (_globalHoldRegistrations.TryGetValue(hotKeyId, out var holdRegistration))
                 {
                     _activeGlobalHoldKeys.Press(holdRegistration.VirtualKeyCode);
                 }
 
-                action.Invoke();
+                registration.Action.Invoke();
             }
         }
 
@@ -437,7 +476,12 @@ public sealed partial class HotKeyManager : IHotKeyManager
     [LoggerMessage(EventId = 2305, Level = LogLevel.Error, Message = "Could not remove the low-level keyboard hook (error {ErrorCode})")]
     private static partial void LogLowLevelHookRemovalFailed(ILogger logger, int errorCode);
 
+    [LoggerMessage(EventId = 2306, Level = LogLevel.Error, Message = "Could not re-register global hotkey {HotKeyId} after text input lost focus")]
+    private static partial void LogGlobalHotKeyResumeFailed(ILogger logger, int hotKeyId);
+
     private delegate IntPtr LowLevelKeyboardProc(int nCode, IntPtr wParam, IntPtr lParam);
+
+    private readonly record struct GlobalRegistration(uint ModifierCode, uint VirtualKeyCode, Action Action);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct KBDLLHOOKSTRUCT
